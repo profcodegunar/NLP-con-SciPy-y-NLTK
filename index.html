@@ -1,0 +1,2807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NLP con SciPy y NLTK - Procesamiento de Lenguaje Natural</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4B4BC8'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .code-block {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+        .concept-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .concept-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .step-box {
+            border-left: 4px solid #5D5CDE;
+            background: rgba(93, 92, 222, 0.05);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .dark .step-box {
+            background: rgba(93, 92, 222, 0.1);
+        }
+        .nlp-demo {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white py-8 shadow-lg">
+        <div class="container mx-auto px-4">
+            <h1 class="text-4xl md:text-5xl font-bold text-center mb-2">
+                🤖 Procesamiento de Lenguaje Natural
+            </h1>
+            <p class="text-center text-xl opacity-90">
+                NLP con SciPy y NLTK
+            </p>
+            <p class="text-center text-sm mt-2 opacity-75">
+                Enseñando a las máquinas a entender el lenguaje humano
+            </p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 py-4 sticky top-0 z-50 shadow-md">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-wrap gap-3 justify-center">
+                <button onclick="showSection('conceptos')" class="nav-btn px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary-dark transition-colors text-sm">
+                    🧠 Conceptos NLP
+                </button>
+                <button onclick="showSection('herramientas')" class="nav-btn px-4 py-2 rounded-lg bg-gray-600 text-white hover:bg-gray-700 transition-colors text-sm">
+                    🔧 SciPy & NLTK
+                </button>
+                <button onclick="showSection('aplicaciones')" class="nav-btn px-4 py-2 rounded-lg bg-gray-600 text-white hover:bg-gray-700 transition-colors text-sm">
+                    🚀 Aplicaciones
+                </button>
+                <button onclick="showSection('tokenizacion')" class="nav-btn px-4 py-2 rounded-lg bg-gray-600 text-white hover:bg-gray-700 transition-colors text-sm">
+                    ✂️ Tokenización
+                </button>
+                <button onclick="showSection('ejemplos')" class="nav-btn px-4 py-2 rounded-lg bg-gray-600 text-white hover:bg-gray-700 transition-colors text-sm">
+                    💻 Ejemplos
+                </button>
+                <button onclick="showSection('casos')" class="nav-btn px-4 py-2 rounded-lg bg-gray-600 text-white hover:bg-gray-700 transition-colors text-sm">
+                    📝 Casos Prácticos
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        
+        <!-- Conceptos de NLP -->
+        <section id="conceptos" class="section">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
+                <h2 class="text-3xl font-bold mb-6 text-primary">🧠 ¿Qué es el Procesamiento de Lenguaje Natural (NLP)?</h2>
+                
+                <div class="space-y-6">
+                    <div class="nlp-demo">
+                        <h3 class="text-2xl font-bold mb-4">🤖 Definición Fundamental</h3>
+                        <p class="text-lg leading-relaxed mb-4">
+                            El <strong>Procesamiento de Lenguaje Natural (NLP)</strong> es una rama de la inteligencia artificial 
+                            que se enfoca en la interacción entre las computadoras y el lenguaje humano. Su objetivo es permitir 
+                            que las máquinas comprendan, interpreten y generen texto de manera que sea útil y significativa.
+                        </p>
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                            <p class="text-sm">
+                                💡 <strong>Analogía:</strong> Si el cerebro humano puede entender "Me gusta el café" vs "No me gusta el café", 
+                                NLP busca que una computadora también entienda esta diferencia y pueda actuar en consecuencia.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="concept-card bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold mb-3 text-blue-800 dark:text-blue-300">🎯 Objetivos del NLP</h3>
+                            <ul class="space-y-2 text-sm">
+                                <li class="flex items-start">
+                                    <span class="text-blue-500 mr-2">•</span>
+                                    <strong>Comprensión:</strong> Entender el significado del texto
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-blue-500 mr-2">•</span>
+                                    <strong>Interpretación:</strong> Extraer intención y contexto
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-blue-500 mr-2">•</span>
+                                    <strong>Generación:</strong> Crear texto coherente y relevante
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-blue-500 mr-2">•</span>
+                                    <strong>Traducción:</strong> Convertir entre idiomas
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-blue-500 mr-2">•</span>
+                                    <strong>Análisis:</strong> Extraer información valiosa
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="concept-card bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/30 dark:to-green-800/30 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold mb-3 text-green-800 dark:text-green-300">⚡ Desafíos del Lenguaje</h3>
+                            <ul class="space-y-2 text-sm">
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <strong>Ambigüedad:</strong> "Banco" (dinero vs asiento)
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <strong>Contexto:</strong> "Está bien" (positivo vs sarcástico)
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <strong>Variabilidad:</strong> Diferentes formas de decir lo mismo
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <strong>Jerga:</strong> Slang, modismos, regionalismo
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">•</span>
+                                    <strong>Evolución:</strong> El lenguaje cambia constantemente
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="step-box">
+                        <h3 class="text-xl font-semibold mb-3">🔄 Proceso Típico de NLP</h3>
+                        <div class="grid md:grid-cols-4 gap-4">
+                            <div class="bg-white dark:bg-gray-700 p-4 rounded-lg text-center">
+                                <div class="text-2xl mb-2">📝</div>
+                                <h4 class="font-semibold text-sm">1. Entrada</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Texto crudo</p>
+                            </div>
+                            <div class="bg-white dark:bg-gray-700 p-4 rounded-lg text-center">
+                                <div class="text-2xl mb-2">🔧</div>
+                                <h4 class="font-semibold text-sm">2. Preprocesamiento</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Limpieza y normalización</p>
+                            </div>
+                            <div class="bg-white dark:bg-gray-700 p-4 rounded-lg text-center">
+                                <div class="text-2xl mb-2">🤖</div>
+                                <h4 class="font-semibold text-sm">3. Análisis</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Algoritmos NLP</p>
+                            </div>
+                            <div class="bg-white dark:bg-gray-700 p-4 rounded-lg text-center">
+                                <div class="text-2xl mb-2">📊</div>
+                                <h4 class="font-semibold text-sm">4. Resultado</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Información estructurada</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-yellow-50 dark:bg-yellow-900/30 p-6 rounded-lg border-l-4 border-yellow-500">
+                        <h3 class="text-xl font-semibold mb-3 text-yellow-800 dark:text-yellow-300">📚 Ejemplo Práctico Simple</h3>
+                        <div class="bg-white dark:bg-gray-700 p-4 rounded mb-3">
+                            <p class="text-sm mb-2"><strong>Texto de entrada:</strong></p>
+                            <p class="italic">"¡Me encanta este producto! Es fantástico y lo recomiendo totalmente. 😊"</p>
+                        </div>
+                        
+                        <div class="space-y-2 text-sm">
+                            <p><strong>🔧 Preprocesamiento:</strong> Remover emojis, normalizar texto</p>
+                            <p><strong>✂️ Tokenización:</strong> ["Me", "encanta", "este", "producto", "Es", "fantástico", ...]</p>
+                            <p><strong>😊 Análisis de sentimiento:</strong> POSITIVO (confianza: 95%)</p>
+                            <p><strong>🏷️ Categorización:</strong> Reseña de producto</p>
+                            <p><strong>📊 Resultado:</strong> Cliente satisfecho con alta probabilidad de recompra</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Herramientas: SciPy y NLTK -->
+        <section id="herramientas" class="section hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
+                <h2 class="text-3xl font-bold mb-6 text-primary">🔧 SciPy y NLTK para NLP</h2>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- SciPy -->
+                    <div class="border-l-4 border-blue-500 pl-6">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-blue-500 text-white rounded-full w-12 h-12 flex items-center justify-center text-xl mr-4">
+                                📊
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-semibold text-blue-600">SciPy</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Scientific Python</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-semibold mb-2">📖 Definición</h4>
+                                <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                    SciPy es una librería de Python para computación científica que proporciona algoritmos 
+                                    y funciones matemáticas avanzadas. En NLP, se utiliza principalmente para operaciones 
+                                    matemáticas, estadísticas y procesamiento de señales que sustentan los algoritmos de texto.
+                                </p>
+                            </div>
+
+                            <div>
+                                <h4 class="font-semibold mb-2">🎯 Aplicaciones en NLP</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li>• <strong>Álgebra lineal:</strong> Operaciones con matrices de características</li>
+                                    <li>• <strong>Estadísticas:</strong> Análisis estadístico de texto</li>
+                                    <li>• <strong>Clustering:</strong> Agrupación de documentos similares</li>
+                                    <li>• <strong>Optimización:</strong> Entrenamiento de modelos</li>
+                                    <li>• <strong>Medidas de distancia:</strong> Similitud entre textos</li>
+                                </ul>
+                            </div>
+
+                            <div class="code-block">
+                                <pre><code class="language-python"># Ejemplo con SciPy en NLP
+from scipy.spatial.distance import cosine
+from scipy.cluster.hierarchy import dendrogram, linkage
+import numpy as np
+
+# Calcular similitud entre documentos
+def similitud_documentos(doc1_vector, doc2_vector):
+    """Calcula similitud coseno entre dos documentos"""
+    return 1 - cosine(doc1_vector, doc2_vector)
+
+# Ejemplo de uso
+doc1 = np.array([0.5, 0.8, 0.1, 0.3])  # Vector TF-IDF documento 1
+doc2 = np.array([0.6, 0.7, 0.2, 0.4])  # Vector TF-IDF documento 2
+
+similitud = similitud_documentos(doc1, doc2)
+print(f"Similitud: {similitud:.3f}")
+
+# Clustering jerárquico de documentos
+documentos = np.array([
+    [0.5, 0.8, 0.1, 0.3],
+    [0.6, 0.7, 0.2, 0.4], 
+    [0.1, 0.2, 0.9, 0.8]
+])
+
+# Crear dendrograma para visualizar agrupaciones
+linkage_matrix = linkage(documentos, method='ward')
+print("Matriz de enlace creada para clustering")</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NLTK -->
+                    <div class="border-l-4 border-green-500 pl-6">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-green-500 text-white rounded-full w-12 h-12 flex items-center justify-center text-xl mr-4">
+                                🗣️
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-semibold text-green-600">NLTK</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Natural Language Toolkit</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-semibold mb-2">📖 Definición</h4>
+                                <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                    NLTK es una librería líder en Python para trabajar con datos de lenguaje humano. 
+                                    Proporciona interfaces fáciles de usar para más de 50 recursos de corpus y léxicos, 
+                                    junto con un conjunto de librerías de procesamiento de texto.
+                                </p>
+                            </div>
+
+                            <div>
+                                <h4 class="font-semibold mb-2">🎯 Características Principales</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li>• <strong>Tokenización:</strong> Dividir texto en palabras/oraciones</li>
+                                    <li>• <strong>POS Tagging:</strong> Etiquetado gramatical</li>
+                                    <li>• <strong>Stemming/Lemmatización:</strong> Raíces de palabras</li>
+                                    <li>• <strong>Análisis de sentimientos:</strong> Emociones en texto</li>
+                                    <li>• <strong>Corpus integrados:</strong> Datasets de entrenamiento</li>
+                                    <li>• <strong>WordNet:</strong> Base de datos léxica</li>
+                                </ul>
+                            </div>
+
+                            <div class="code-block">
+                                <pre><code class="language-python"># Ejemplo básico con NLTK
+import nltk
+from nltk.tokenize import word_tokenize, sent_tokenize
+from nltk.corpus import stopwords
+from nltk.stem import PorterStemmer
+from nltk.sentiment import SentimentIntensityAnalyzer
+
+# Descargar recursos necesarios (solo primera vez)
+# nltk.download('punkt')
+# nltk.download('stopwords')
+# nltk.download('vader_lexicon')
+
+texto = """
+NLTK es increíble para procesamiento de texto. 
+¡Me encanta trabajar con esta librería!
+"""
+
+# Tokenización de oraciones
+oraciones = sent_tokenize(texto)
+print("Oraciones:", oraciones)
+
+# Tokenización de palabras
+palabras = word_tokenize(texto.lower())
+print("Palabras:", palabras)
+
+# Eliminar stopwords
+stop_words = set(stopwords.words('english'))
+palabras_filtradas = [w for w in palabras if w not in stop_words]
+print("Sin stopwords:", palabras_filtradas)
+
+# Análisis de sentimientos
+analyzer = SentimentIntensityAnalyzer()
+sentiment = analyzer.polarity_scores(texto)
+print("Sentimiento:", sentiment)</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-purple-50 dark:bg-purple-900/30 p-6 rounded-lg border-l-4 border-purple-500">
+                    <h3 class="text-xl font-semibold mb-3 text-purple-800 dark:text-purple-300">🤝 SciPy + NLTK: Combinación Poderosa</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-semibold mb-2">🔗 Flujo de Trabajo Típico</h4>
+                            <ol class="text-sm space-y-1 list-decimal list-inside">
+                                <li><strong>NLTK:</strong> Tokenización y limpieza de texto</li>
+                                <li><strong>NLTK:</strong> Extracción de características (TF-IDF)</li>
+                                <li><strong>SciPy:</strong> Cálculos matemáticos y estadísticos</li>
+                                <li><strong>SciPy:</strong> Clustering y clasificación</li>
+                                <li><strong>NLTK:</strong> Interpretación y presentación de resultados</li>
+                            </ol>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-2">💡 Ventajas de la Combinación</h4>
+                            <ul class="text-sm space-y-1">
+                                <li>• <strong>Completitud:</strong> Desde texto crudo hasta insights</li>
+                                <li>• <strong>Flexibilidad:</strong> Personalización de pipelines</li>
+                                <li>• <strong>Rendimiento:</strong> Optimización matemática</li>
+                                <li>• <strong>Escalabilidad:</strong> Manejo de grandes volúmenes</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Aplicaciones de NLP -->
+        <section id="aplicaciones" class="section hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
+                <h2 class="text-3xl font-bold mb-6 text-primary">🚀 Principales Aplicaciones de NLP</h2>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="concept-card bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 p-6 rounded-lg">
+                        <div class="text-4xl mb-4">🤖</div>
+                        <h3 class="text-lg font-semibold mb-2 text-blue-800 dark:text-blue-300">Chatbots y Asistentes</h3>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                            Sistemas conversacionales que entienden y responden en lenguaje natural.
+                        </p>
+                        <div class="space-y-1 text-xs">
+                            <p><strong>Ejemplos:</strong> Siri, Alexa, ChatGPT</p>
+                            <p><strong>Técnicas:</strong> NLU, generación de respuestas</p>
+                            <p><strong>Industrias:</strong> Atención al cliente, e-commerce</p>
+                        </div>
+                    </div>
+
+                    <div class="concept-card bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/30 dark:to-green-800/30 p-6 rounded-lg">
+                        <div class="text-4xl mb-4">😊</div>
+                        <h3 class="text-lg font-semibold mb-2 text-green-800 dark:text-green-300">Análisis de Sentimientos</h3>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                            Determinar emociones y opiniones en texto para entender la percepción pública.
+                        </p>
+                        <div class="space-y-1 text-xs">
+                            <p><strong>Ejemplos:</strong> Monitoreo de redes sociales</p>
+                            <p><strong>Técnicas:</strong> Clasificación de texto, lexicones</p>
+                            <p><strong>Industrias:</strong> Marketing, política, finanzas</p>
+                        </div>
+                    </div>
+
+                    <div class="concept-card bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 p-6 rounded-lg">
+                        <div class="text-4xl mb-4">🌍</div>
+                        <h3 class="text-lg font-semibold mb-2 text-purple-800 dark:text-purple-300">Traducción Automática</h3>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                            Conversión automática de texto entre diferentes idiomas manteniendo el significado.
+                        </p>
+                        <div class="space-y-1 text-xs">
+                            <p><strong>Ejemplos:</strong> Google Translate, DeepL</p>
+                            <p><strong>Técnicas:</strong> Seq2seq, transformers</p>
+                            <p><strong>Industrias:</strong> Comunicación global, turismo</p>
+                        </div>
+                    </div>
+
+                    <div class="concept-card bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900/30 dark:to-red-800/30 p-6 rounded-lg">
+                        <div class="text-4xl mb-4">📄</div>
+                        <h3 class="text-lg font-semibold mb-2 text-red-800 dark:text-red-300">Extracción de Información</h3>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                            Identificar y extraer datos específicos de documentos no estructurados.
+                        </p>
+                        <div class="space-y-1 text-xs">
+                            <p><strong>Ejemplos:</strong> Extracción de fechas, nombres</p>
+                            <p><strong>Técnicas:</strong> NER, parsing, regex</p>
+                            <p><strong>Industrias:</strong> Legal, médica, periodismo</p>
+                        </div>
+                    </div>
+
+                    <div class="concept-card bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900/30 dark:to-yellow-800/30 p-6 rounded-lg">
+                        <div class="text-4xl mb-4">📰</div>
+                        <h3 class="text-lg font-semibold mb-2 text-yellow-800 dark:text-yellow-300">Resumen Automático</h3>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                            Generar versiones condensadas de documentos largos manteniendo la información clave.
+                        </p>
+                        <div class="space-y-1 text-xs">
+                            <p><strong>Ejemplos:</strong> Resúmenes de noticias, papers</p>
+                            <p><strong>Técnicas:</strong> Extractivo, abstractivo</p>
+                            <p><strong>Industrias:</strong> Medios, investigación, legal</p>
+                        </div>
+                    </div>
+
+                    <div class="concept-card bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-900/30 dark:to-indigo-800/30 p-6 rounded-lg">
+                        <div class="text-4xl mb-4">🔍</div>
+                        <h3 class="text-lg font-semibold mb-2 text-indigo-800 dark:text-indigo-300">Búsqueda Inteligente</h3>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                            Sistemas de búsqueda que entienden la intención del usuario más allá de palabras clave.
+                        </p>
+                        <div class="space-y-1 text-xs">
+                            <p><strong>Ejemplos:</strong> Google Search, Elasticsearch</p>
+                            <p><strong>Técnicas:</strong> Ranking semántico, embeddings</p>
+                            <p><strong>Industrias:</strong> Web, e-commerce, bibliotecas</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-box">
+                    <h3 class="text-xl font-semibold mb-4">📊 Casos de Uso por Industria</h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold mb-3 text-blue-600">🏢 Empresas y Negocios</h4>
+                            <ul class="space-y-2 text-sm">
+                                <li>• <strong>Atención al cliente:</strong> Chatbots 24/7, clasificación de tickets</li>
+                                <li>• <strong>Marketing:</strong> Análisis de menciones de marca, targeting</li>
+                                <li>• <strong>Recursos Humanos:</strong> Análisis de CVs, evaluaciones</li>
+                                <li>• <strong>Ventas:</strong> Análisis de feedback, predicción de churn</li>
+                                <li>• <strong>Finanzas:</strong> Análisis de riesgo, detección de fraude</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-3 text-green-600">🏥 Sectores Especializados</h4>
+                            <ul class="space-y-2 text-sm">
+                                <li>• <strong>Medicina:</strong> Análisis de historiales, diagnóstico asistido</li>
+                                <li>• <strong>Legal:</strong> Revisión de contratos, investigación jurídica</li>
+                                <li>• <strong>Educación:</strong> Corrección automática, tutores virtuales</li>
+                                <li>• <strong>Medios:</strong> Generación de contenido, fact-checking</li>
+                                <li>• <strong>Gobierno:</strong> Análisis de políticas públicas, transparencia</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-lg p-6 mt-6">
+                    <h3 class="text-xl font-semibold mb-4 text-center">🌟 Tendencias Futuras en NLP</h3>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">🧠</div>
+                            <h4 class="font-semibold mb-2">Large Language Models</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">
+                                Modelos como GPT que pueden generar texto casi indistinguible del humano
+                            </p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">🎭</div>
+                            <h4 class="font-semibold mb-2">NLP Multimodal</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">
+                                Integración de texto con imágenes, audio y video para comprensión completa
+                            </p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">🌐</div>
+                            <h4 class="font-semibold mb-2">NLP Conversacional</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">
+                                Asistentes que mantienen contexto a largo plazo y comprenden matices
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tokenización y Modelado -->
+        <section id="tokenizacion" class="section hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
+                <h2 class="text-3xl font-bold mb-6 text-primary">✂️ Tokenización y Modelado de Lenguaje</h2>
+                
+                <div class="space-y-8">
+                    <!-- Tokenización -->
+                    <div class="border-l-4 border-green-500 pl-6">
+                        <h3 class="text-2xl font-semibold mb-4 text-green-600">🔪 Tokenización</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-green-50 dark:bg-green-900/30 p-4 rounded-lg">
+                                <h4 class="font-semibold mb-2">📖 ¿Qué es la Tokenización?</h4>
+                                <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                    La tokenización es el proceso de dividir un texto en unidades más pequeñas llamadas "tokens". 
+                                    Estos tokens pueden ser palabras, sub-palabras, caracteres o incluso oraciones, dependiendo 
+                                    del nivel de granularidad necesario para el análisis.
+                                </p>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="font-semibold mb-3">🎯 Tipos de Tokenización</h4>
+                                    <div class="space-y-3">
+                                        <div class="bg-white dark:bg-gray-700 p-3 rounded border-l-4 border-blue-400">
+                                            <p class="font-medium text-sm">Tokenización por Palabra</p>
+                                            <p class="text-xs text-gray-600 dark:text-gray-400">Divide por espacios y puntuación</p>
+                                            <p class="text-xs mt-1 font-mono">"Hola mundo" → ["Hola", "mundo"]</p>
+                                        </div>
+                                        
+                                        <div class="bg-white dark:bg-gray-700 p-3 rounded border-l-4 border-green-400">
+                                            <p class="font-medium text-sm">Tokenización por Oración</p>
+                                            <p class="text-xs text-gray-600 dark:text-gray-400">Divide por signos de puntuación</p>
+                                            <p class="text-xs mt-1 font-mono">"Hola. ¿Cómo estás?" → ["Hola.", "¿Cómo estás?"]</p>
+                                        </div>
+                                        
+                                        <div class="bg-white dark:bg-gray-700 p-3 rounded border-l-4 border-purple-400">
+                                            <p class="font-medium text-sm">Tokenización por Sub-palabra</p>
+                                            <p class="text-xs text-gray-600 dark:text-gray-400">Divide palabras en componentes</p>
+                                            <p class="text-xs mt-1 font-mono">"corriendo" → ["corr", "iendo"]</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 class="font-semibold mb-3">⚠️ Desafíos de la Tokenización</h4>
+                                    <ul class="space-y-2 text-sm">
+                                        <li class="flex items-start">
+                                            <span class="text-red-500 mr-2">•</span>
+                                            <div>
+                                                <strong>Contracciones:</strong> "no es" vs "no's"
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-red-500 mr-2">•</span>
+                                            <div>
+                                                <strong>Puntuación:</strong> "Dr. Smith" vs "fin."
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-red-500 mr-2">•</span>
+                                            <div>
+                                                <strong>Hashtags:</strong> "#MachinelearningPython"
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-red-500 mr-2">•</span>
+                                            <div>
+                                                <strong>Emojis:</strong> "Genial! 😊👍"
+                                            </div>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <span class="text-red-500 mr-2">•</span>
+                                            <div>
+                                                <strong>URLs:</strong> "www.ejemplo.com/página"
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="code-block">
+                                <pre><code class="language-python"># Ejemplos de Tokenización con NLTK
+import nltk
+from nltk.tokenize import word_tokenize, sent_tokenize, RegexpTokenizer
+from nltk.tokenize import TweetTokenizer
+import re
+
+# Texto de ejemplo
+texto_ejemplo = """
+¡Hola mundo! ¿Cómo estás hoy? 
+Estoy aprendiendo NLP con Python. 😊 
+Visita https://nltk.org para más info.
+#MachineLearning #Python #NLP
+"""
+
+print("📝 TEXTO ORIGINAL:")
+print(texto_ejemplo)
+print("="*50)
+
+# 1. Tokenización por oraciones
+print("\n📄 TOKENIZACIÓN POR ORACIONES:")
+oraciones = sent_tokenize(texto_ejemplo, language='spanish')
+for i, oracion in enumerate(oraciones, 1):
+    print(f"{i}. {oracion.strip()}")
+
+# 2. Tokenización por palabras básica
+print("\n🔤 TOKENIZACIÓN POR PALABRAS BÁSICA:")
+palabras_basica = word_tokenize(texto_ejemplo.lower())
+print("Primeras 10 palabras:", palabras_basica[:10])
+print(f"Total de tokens: {len(palabras_basica)}")
+
+# 3. Tokenización con expresiones regulares
+print("\n🎯 TOKENIZACIÓN CON REGEX (solo palabras):")
+tokenizer_regex = RegexpTokenizer(r'\w+')
+palabras_regex = tokenizer_regex.tokenize(texto_ejemplo.lower())
+print("Solo palabras:", palabras_regex)
+print(f"Total de tokens: {len(palabras_regex)}")
+
+# 4. Tokenización para redes sociales
+print("\n📱 TOKENIZACIÓN PARA REDES SOCIALES:")
+tweet_tokenizer = TweetTokenizer(preserve_case=False, reduce_len=True, strip_handles=True)
+tokens_twitter = tweet_tokenizer.tokenize(texto_ejemplo)
+print("Tokens optimizados para redes sociales:", tokens_twitter)
+
+# 5. Tokenización personalizada para URLs y emojis
+def tokenizar_personalizado(texto):
+    """Tokenización personalizada que maneja URLs, emojis y hashtags"""
+    # Patrón para URLs
+    url_pattern = r'http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\\(\\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+'
+    # Patrón para hashtags
+    hashtag_pattern = r'#\w+'
+    # Patrón para emojis (simplificado)
+    emoji_pattern = r'[😀-🙏🌀-🗿]'
+    # Patrón para palabras normales
+    word_pattern = r'\b\w+\b'
+    
+    # Combinar todos los patrones
+    combined_pattern = f'({url_pattern})|({hashtag_pattern})|({emoji_pattern})|({word_pattern})'
+    
+    tokens = re.findall(combined_pattern, texto, re.UNICODE)
+    # Filtrar y limpiar tokens
+    resultado = []
+    for token_tuple in tokens:
+        for token in token_tuple:
+            if token and token.strip():
+                resultado.append(token)
+    
+    return resultado
+
+print("\n🔧 TOKENIZACIÓN PERSONALIZADA:")
+tokens_personalizados = tokenizar_personalizado(texto_ejemplo)
+print("Tokens personalizados:", tokens_personalizados)
+
+# 6. Comparación de métodos
+print("\n📊 COMPARACIÓN DE MÉTODOS:")
+print(f"Word tokenize: {len(palabras_basica)} tokens")
+print(f"Regex simple: {len(palabras_regex)} tokens") 
+print(f"Twitter tokenizer: {len(tokens_twitter)} tokens")
+print(f"Personalizado: {len(tokens_personalizados)} tokens")</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modelado de Lenguaje -->
+                    <div class="border-l-4 border-blue-500 pl-6">
+                        <h3 class="text-2xl font-semibold mb-4 text-blue-600">🧠 Modelado de Lenguaje</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg">
+                                <h4 class="font-semibold mb-2">📖 ¿Qué es el Modelado de Lenguaje?</h4>
+                                <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                    El modelado de lenguaje es el proceso de desarrollar modelos probabilísticos que pueden 
+                                    predecir la probabilidad de una secuencia de palabras. Estos modelos aprenden los patrones 
+                                    estadísticos del lenguaje para generar texto coherente o evaluar qué tan "natural" suena una frase.
+                                </p>
+                            </div>
+
+                            <div class="grid md:grid-cols-3 gap-4">
+                                <div class="bg-white dark:bg-gray-700 p-4 rounded-lg text-center border-t-4 border-red-400">
+                                    <h4 class="font-semibold text-sm mb-2">🔢 N-gramas</h4>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                                        Predicen la siguiente palabra basándose en N palabras anteriores
+                                    </p>
+                                    <div class="space-y-1 text-xs">
+                                        <p><strong>Unigrama:</strong> P(palabra)</p>
+                                        <p><strong>Bigrama:</strong> P(w₂|w₁)</p>
+                                        <p><strong>Trigrama:</strong> P(w₃|w₁,w₂)</p>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white dark:bg-gray-700 p-4 rounded-lg text-center border-t-4 border-green-400">
+                                    <h4 class="font-semibold text-sm mb-2">🔀 Bag of Words</h4>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                                        Representa texto como frecuencia de palabras, ignorando orden
+                                    </p>
+                                    <div class="space-y-1 text-xs">
+                                        <p><strong>Pros:</strong> Simple, rápido</p>
+                                        <p><strong>Contras:</strong> Pierde contexto</p>
+                                        <p><strong>Uso:</strong> Clasificación básica</p>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white dark:bg-gray-700 p-4 rounded-lg text-center border-t-4 border-purple-400">
+                                    <h4 class="font-semibold text-sm mb-2">📊 TF-IDF</h4>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                                        Pondera palabras por frecuencia e importancia en colección
+                                    </p>
+                                    <div class="space-y-1 text-xs">
+                                        <p><strong>TF:</strong> Frecuencia en documento</p>
+                                        <p><strong>IDF:</strong> Rareza en colección</p>
+                                        <p><strong>Uso:</strong> Búsqueda, similitud</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="code-block">
+                                <pre><code class="language-python"># Ejemplos de Modelado de Lenguaje
+import nltk
+from nltk import ngrams
+from nltk.probability import FreqDist
+from collections import defaultdict, Counter
+from sklearn.feature_extraction.text import TfidfVectorizer
+import numpy as np
+
+# Corpus de ejemplo
+corpus = [
+    "me gusta el aprendizaje automático",
+    "el aprendizaje profundo es fascinante", 
+    "python es genial para aprendizaje automático",
+    "me encanta programar en python",
+    "el procesamiento de lenguaje natural es increíble"
+]
+
+print("📚 CORPUS DE ENTRENAMIENTO:")
+for i, doc in enumerate(corpus, 1):
+    print(f"{i}. {doc}")
+
+# 1. Crear N-gramas
+print("\n🔢 ANÁLISIS DE N-GRAMAS:")
+
+# Tokenizar todo el corpus
+tokens_corpus = []
+for documento in corpus:
+    tokens = documento.lower().split()
+    tokens_corpus.extend(tokens)
+
+# Crear bigramas
+bigramas = list(ngrams(tokens_corpus, 2))
+freq_bigramas = FreqDist(bigramas)
+
+print("Top 5 bigramas más frecuentes:")
+for bigrama, frecuencia in freq_bigramas.most_common(5):
+    print(f"  {bigrama}: {frecuencia} veces")
+
+# Crear trigramas  
+trigramas = list(ngrams(tokens_corpus, 3))
+freq_trigramas = FreqDist(trigramas)
+
+print("\nTop 3 trigramas más frecuentes:")
+for trigrama, frecuencia in freq_trigramas.most_common(3):
+    print(f"  {trigrama}: {frecuencia} veces")
+
+# 2. Modelo de lenguaje simple con bigramas
+print("\n🧠 MODELO DE LENGUAJE CON BIGRAMAS:")
+
+class ModeloBigramaSimple:
+    def __init__(self):
+        self.bigramas = defaultdict(list)
+        self.freq_palabras = Counter()
+    
+    def entrenar(self, textos):
+        for texto in textos:
+            palabras = ['<START>'] + texto.lower().split() + ['<END>']
+            
+            # Contar palabras individuales
+            for palabra in palabras:
+                self.freq_palabras[palabra] += 1
+            
+            # Crear bigramas
+            for i in range(len(palabras) - 1):
+                palabra_actual = palabras[i]
+                palabra_siguiente = palabras[i + 1]
+                self.bigramas[palabra_actual].append(palabra_siguiente)
+    
+    def probabilidad(self, palabra_previa, palabra_actual):
+        """Calcula P(palabra_actual | palabra_previa)"""
+        if palabra_previa not in self.bigramas:
+            return 0.0
+        
+        siguientes = self.bigramas[palabra_previa]
+        if not siguientes:
+            return 0.0
+        
+        count_actual = siguientes.count(palabra_actual)
+        total_siguientes = len(siguientes)
+        
+        return count_actual / total_siguientes
+    
+    def generar_siguiente(self, palabra_previa):
+        """Genera la siguiente palabra más probable"""
+        if palabra_previa not in self.bigramas:
+            return None
+        
+        siguientes = self.bigramas[palabra_previa]
+        if not siguientes:
+            return None
+        
+        # Encontrar la palabra más frecuente
+        counter = Counter(siguientes)
+        return counter.most_common(1)[0][0]
+    
+    def generar_texto(self, palabra_inicio='<START>', max_palabras=10):
+        """Genera texto usando el modelo"""
+        resultado = []
+        palabra_actual = palabra_inicio
+        
+        for _ in range(max_palabras):
+            siguiente = self.generar_siguiente(palabra_actual)
+            if siguiente is None or siguiente == '<END>':
+                break
+            if siguiente != '<START>':
+                resultado.append(siguiente)
+            palabra_actual = siguiente
+        
+        return ' '.join(resultado)
+
+# Entrenar el modelo
+modelo = ModeloBigramaSimple()
+modelo.entrenar(corpus)
+
+print("Modelo entrenado. Ejemplos de probabilidades:")
+print(f"P('automático' | 'aprendizaje') = {modelo.probabilidad('aprendizaje', 'automático'):.3f}")
+print(f"P('profundo' | 'aprendizaje') = {modelo.probabilidad('aprendizaje', 'profundo'):.3f}")
+print(f"P('python' | 'en') = {modelo.probabilidad('en', 'python'):.3f}")
+
+print("\nGeneración de texto:")
+for i in range(3):
+    texto_generado = modelo.generar_texto()
+    print(f"  {i+1}. {texto_generado}")
+
+# 3. TF-IDF con scikit-learn
+print("\n📊 ANÁLISIS TF-IDF:")
+
+# Crear vectorizador TF-IDF
+vectorizador = TfidfVectorizer(max_features=20, stop_words=None)
+matriz_tfidf = vectorizador.fit_transform(corpus)
+
+# Obtener nombres de características
+nombres_caracteristicas = vectorizador.get_feature_names_out()
+
+print("Palabras y sus scores TF-IDF promedio:")
+scores_promedio = np.mean(matriz_tfidf.toarray(), axis=0)
+palabras_scores = list(zip(nombres_caracteristicas, scores_promedio))
+palabras_scores.sort(key=lambda x: x[1], reverse=True)
+
+for palabra, score in palabras_scores[:10]:
+    print(f"  {palabra}: {score:.3f}")
+
+# 4. Similitud entre documentos
+print("\n🔍 SIMILITUD ENTRE DOCUMENTOS:")
+
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Calcular similitud coseno
+similitud = cosine_similarity(matriz_tfidf)
+
+print("Matriz de similitud (coseno):")
+for i in range(len(corpus)):
+    for j in range(i+1, len(corpus)):
+        sim = similitud[i][j]
+        print(f"  Doc {i+1} ↔ Doc {j+1}: {sim:.3f}")
+        print(f"    '{corpus[i][:30]}...'")
+        print(f"    '{corpus[j][:30]}...'")
+        print()</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-orange-50 dark:bg-orange-900/30 p-6 rounded-lg border-l-4 border-orange-500">
+                        <h3 class="text-xl font-semibold mb-3 text-orange-800 dark:text-orange-300">🎯 Pipeline Completo: De Texto a Modelo</h3>
+                        <div class="grid md:grid-cols-4 gap-4">
+                            <div class="text-center">
+                                <div class="bg-orange-100 dark:bg-orange-800 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2">
+                                    <span class="text-xl">📝</span>
+                                </div>
+                                <h4 class="font-semibold text-sm">1. Texto Crudo</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Documentos sin procesar</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="bg-orange-100 dark:bg-orange-800 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2">
+                                    <span class="text-xl">✂️</span>
+                                </div>
+                                <h4 class="font-semibold text-sm">2. Tokenización</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Dividir en unidades</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="bg-orange-100 dark:bg-orange-800 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2">
+                                    <span class="text-xl">🔧</span>
+                                </div>
+                                <h4 class="font-semibold text-sm">3. Preprocesamiento</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Limpieza y normalización</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="bg-orange-100 dark:bg-orange-800 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2">
+                                    <span class="text-xl">🧠</span>
+                                </div>
+                                <h4 class="font-semibold text-sm">4. Modelado</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Crear representación matemática</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ejemplos Prácticos -->
+        <section id="ejemplos" class="section hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
+                <h2 class="text-3xl font-bold mb-6 text-primary">💻 Ejemplos Prácticos de NLP</h2>
+                
+                <div class="space-y-8">
+                    <!-- Ejemplo 1: Análisis de Sentimientos -->
+                    <div class="border-l-4 border-pink-500 pl-6">
+                        <h3 class="text-2xl font-semibold mb-4 text-pink-600">😊 Ejemplo 1: Análisis de Sentimientos de Reseñas</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-pink-50 dark:bg-pink-900/30 p-4 rounded-lg">
+                                <h4 class="font-semibold mb-2">🎯 Objetivo</h4>
+                                <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                    Crear un sistema que analice reseñas de productos y determine si son positivas, negativas o neutrales.
+                                    Usaremos NLTK para el procesamiento y SciPy para los cálculos estadísticos.
+                                </p>
+                            </div>
+
+                            <div class="code-block">
+                                <pre><code class="language-python"># Análisis de Sentimientos con NLTK y SciPy
+import nltk
+from nltk.sentiment import SentimentIntensityAnalyzer
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+from nltk.stem import PorterStemmer
+import pandas as pd
+import numpy as np
+from scipy import stats
+import re
+
+# Descargar recursos necesarios (ejecutar solo una vez)
+# nltk.download(['vader_lexicon', 'punkt', 'stopwords'])
+
+# Dataset de ejemplo: Reseñas de productos
+reseñas_productos = {
+    'reseña': [
+        "Este producto es absolutamente fantástico! Lo recomiendo totalmente. Excelente calidad.",
+        "Muy decepcionado con esta compra. No funciona como se describe. Pérdida de dinero.",
+        "El producto está bien, nada especial pero cumple su función básica.",
+        "¡Increíble! Superó todas mis expectativas. Definitivamente compraré más.",
+        "Terrible experiencia. El producto llegó dañado y el servicio al cliente es pésimo.",
+        "Es un producto decente por el precio. No es perfecto pero hace el trabajo.",
+        "Me encanta! Es exactamente lo que necesitaba. Muy satisfecho con la compra.",
+        "No lo recomiendo. La calidad es muy pobre y se rompió rápidamente.",
+        "Producto promedio. Tiene algunas características buenas pero otras malas.",
+        "Excelente relación calidad-precio. Muy contento con esta adquisición."
+    ],
+    'puntuacion_manual': [5, 1, 3, 5, 1, 3, 5, 1, 3, 4]  # Puntuación manual para comparar
+}
+
+df_reseñas = pd.DataFrame(reseñas_productos)
+
+print("📝 DATASET DE RESEÑAS:")
+print(df_reseñas.head())
+print(f"\nTotal de reseñas: {len(df_reseñas)}")
+
+# Función de preprocesamiento
+def preprocesar_texto(texto):
+    """Limpia y preprocesa el texto para análisis"""
+    # Convertir a minúsculas
+    texto = texto.lower()
+    
+    # Eliminar caracteres especiales pero mantener signos de exclamación e interrogación
+    texto = re.sub(r'[^\w\s!?]', '', texto)
+    
+    # Eliminar espacios extra
+    texto = re.sub(r'\s+', ' ', texto).strip()
+    
+    return texto
+
+# Aplicar preprocesamiento
+df_reseñas['reseña_procesada'] = df_reseñas['reseña'].apply(preprocesar_texto)
+
+print("\n🔧 EJEMPLO DE PREPROCESAMIENTO:")
+print(f"Original: {df_reseñas['reseña'].iloc[0]}")
+print(f"Procesada: {df_reseñas['reseña_procesada'].iloc[0]}")
+
+# Análisis de sentimientos con VADER
+analyzer = SentimentIntensityAnalyzer()
+
+def analizar_sentimiento(texto):
+    """Analiza el sentimiento usando VADER"""
+    scores = analyzer.polarity_scores(texto)
+    
+    # Determinar etiqueta de sentimiento
+    if scores['compound'] >= 0.05:
+        etiqueta = 'Positivo'
+    elif scores['compound'] <= -0.05:
+        etiqueta = 'Negativo'
+    else:
+        etiqueta = 'Neutral'
+    
+    return {
+        'etiqueta': etiqueta,
+        'compound': scores['compound'],
+        'positivo': scores['pos'],
+        'neutral': scores['neu'],
+        'negativo': scores['neg']
+    }
+
+# Aplicar análisis de sentimientos
+print("\n😊 ANÁLISIS DE SENTIMIENTOS:")
+resultados_sentimiento = []
+
+for idx, reseña in enumerate(df_reseñas['reseña']):
+    resultado = analizar_sentimiento(reseña)
+    resultados_sentimiento.append(resultado)
+    
+    print(f"\nReseña {idx+1}: {reseña[:50]}...")
+    print(f"  Sentimiento: {resultado['etiqueta']}")
+    print(f"  Score compound: {resultado['compound']:.3f}")
+    print(f"  Positivo: {resultado['positivo']:.3f}, Neutral: {resultado['neutral']:.3f}, Negativo: {resultado['negativo']:.3f}")
+
+# Crear DataFrame con resultados
+df_sentimientos = pd.DataFrame(resultados_sentimiento)
+df_final = pd.concat([df_reseñas, df_sentimientos], axis=1)
+
+# Estadísticas con SciPy
+print("\n📊 ESTADÍSTICAS DE SENTIMIENTOS:")
+scores_compound = df_final['compound'].values
+
+print(f"Media de scores: {np.mean(scores_compound):.3f}")
+print(f"Desviación estándar: {np.std(scores_compound):.3f}")
+print(f"Mediana: {np.median(scores_compound):.3f}")
+
+# Test de normalidad
+statistic, p_value = stats.normaltest(scores_compound)
+print(f"Test de normalidad (p-value): {p_value:.3f}")
+
+# Distribución de sentimientos
+distribucion = df_final['etiqueta'].value_counts()
+print(f"\nDistribución de sentimientos:")
+for sentimiento, cantidad in distribucion.items():
+    porcentaje = (cantidad / len(df_final)) * 100
+    print(f"  {sentimiento}: {cantidad} ({porcentaje:.1f}%)")
+
+# Correlación con puntuación manual
+correlacion = stats.pearsonr(df_final['compound'], df_final['puntuacion_manual'])
+print(f"\nCorrelación con puntuación manual: {correlacion[0]:.3f} (p-value: {correlacion[1]:.3f})")
+
+# Función para clasificar nuevas reseñas
+def clasificar_reseña_nueva(texto):
+    """Clasifica una nueva reseña"""
+    texto_procesado = preprocesar_texto(texto)
+    resultado = analizar_sentimiento(texto_procesado)
+    
+    print(f"🔍 ANÁLISIS DE NUEVA RESEÑA:")
+    print(f"Texto: {texto}")
+    print(f"Sentimiento: {resultado['etiqueta']}")
+    print(f"Confianza: {abs(resultado['compound']):.3f}")
+    
+    if resultado['etiqueta'] == 'Positivo':
+        print("🟢 Recomendación: Cliente satisfecho - Mantener calidad")
+    elif resultado['etiqueta'] == 'Negativo':
+        print("🔴 Recomendación: Cliente insatisfecho - Investigar problemas")
+    else:
+        print("🟡 Recomendación: Opinión neutra - Buscar feedback específico")
+    
+    return resultado
+
+# Ejemplos de clasificación
+print(f"\n🔮 EJEMPLOS DE CLASIFICACIÓN:")
+ejemplos = [
+    "Este producto cambió mi vida! Estoy súper feliz con la compra.",
+    "No funciona para nada. Muy mala calidad y servicio terrible.",
+    "Es un producto normal, nada del otro mundo pero está bien."
+]
+
+for ejemplo in ejemplos:
+    clasificar_reseña_nueva(ejemplo)
+    print("-" * 50)</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ejemplo 2: Extracción de Entidades -->
+                    <div class="border-l-4 border-blue-500 pl-6">
+                        <h3 class="text-2xl font-semibold mb-4 text-blue-600">🏷️ Ejemplo 2: Extracción de Entidades Nombradas</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg">
+                                <h4 class="font-semibold mb-2">🎯 Objetivo</h4>
+                                <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                    Extraer automáticamente entidades como nombres de personas, lugares, organizaciones y fechas 
+                                    de textos no estructurados usando técnicas de NLP.
+                                </p>
+                            </div>
+
+                            <div class="code-block">
+                                <pre><code class="language-python"># Extracción de Entidades Nombradas con NLTK
+import nltk
+from nltk.tokenize import word_tokenize, sent_tokenize
+from nltk.tag import pos_tag
+from nltk.chunk import ne_chunk
+from nltk.tree import Tree
+import re
+from collections import defaultdict
+import pandas as pd
+
+# Descargar recursos necesarios (ejecutar solo una vez)
+# nltk.download(['maxent_ne_chunker', 'words', 'averaged_perceptron_tagger'])
+
+# Textos de ejemplo con diferentes tipos de entidades
+textos_ejemplo = [
+    """
+    Apple Inc. fue fundada por Steve Jobs, Steve Wozniak y Ronald Wayne en Cupertino, California, 
+    el 1 de abril de 1976. La empresa tiene su sede en el Apple Park desde 2017.
+    """,
+    """
+    El presidente Emmanuel Macron se reunió con Angela Merkel en París el pasado martes para 
+    discutir políticas económicas de la Unión Europea. La reunión duró tres horas.
+    """,
+    """
+    Microsoft anunció que su nueva versión de Windows se lanzará en octubre de 2024. 
+    Bill Gates ya no está activamente involucrado en la empresa, pero sigue siendo consejero.
+    """,
+    """
+    La Universidad de Stanford, ubicada en California, es conocida por sus programas de 
+    ingeniería. Muchos graduados trabajan en Google, Facebook y otras empresas tecnológicas.
+    """,
+    """
+    El Festival de Cannes 2023 se celebró del 16 al 27 de mayo en Francia. Martin Scorsese 
+    fue homenajeado con la Palma de Oro honorífica por su contribución al cine.
+    """
+]
+
+print("📚 TEXTOS PARA ANÁLISIS:")
+for i, texto in enumerate(textos_ejemplo, 1):
+    print(f"{i}. {texto.strip()[:100]}...")
+
+class ExtractorEntidades:
+    def __init__(self):
+        self.patrones_fecha = [
+            r'\d{1,2}\s+de\s+\w+\s+de\s+\d{4}',  # 1 de abril de 1976
+            r'\d{1,2}/\d{1,2}/\d{4}',             # 01/04/1976
+            r'\w+\s+\d{4}',                       # abril 1976
+            r'\d{4}'                              # 1976
+        ]
+        
+        self.patrones_email = [
+            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b'
+        ]
+        
+        # Palabras que indican organizaciones
+        self.indicadores_org = ['inc', 'corp', 'ltd', 'company', 'universidad', 'empresa']
+    
+    def extraer_entidades_nltk(self, texto):
+        """Extrae entidades usando NLTK NER"""
+        # Tokenizar
+        tokens = word_tokenize(texto)
+        
+        # Etiquetado POS (Part of Speech)
+        pos_tags = pos_tag(tokens)
+        
+        # Reconocimiento de entidades nombradas
+        tree = ne_chunk(pos_tags)
+        
+        entidades = defaultdict(list)
+        
+        # Extraer entidades del árbol
+        for subtree in tree:
+            if isinstance(subtree, Tree):
+                entidad_nombre = ' '.join([token for token, pos in subtree.leaves()])
+                entidad_tipo = subtree.label()
+                entidades[entidad_tipo].append(entidad_nombre)
+        
+        return dict(entidades)
+    
+    def extraer_fechas(self, texto):
+        """Extrae fechas usando expresiones regulares"""
+        fechas = []
+        for patron in self.patrones_fecha:
+            matches = re.findall(patron, texto, re.IGNORECASE)
+            fechas.extend(matches)
+        return list(set(fechas))  # Eliminar duplicados
+    
+    def extraer_emails(self, texto):
+        """Extrae emails usando expresiones regulares"""
+        emails = []
+        for patron in self.patrones_email:
+            matches = re.findall(patron, texto)
+            emails.extend(matches)
+        return emails
+    
+    def extraer_organizaciones_mejoradas(self, texto):
+        """Mejora la extracción de organizaciones"""
+        # Patrón para organizaciones que terminan con indicadores específicos
+        patron_org = r'\b[A-Z][a-zA-Z\s]*(?:' + '|'.join(self.indicadores_org) + r')\b'
+        matches = re.findall(patron_org, texto, re.IGNORECASE)
+        
+        # Limpiar y filtrar
+        organizaciones = []
+        for match in matches:
+            org = match.strip()
+            if len(org) > 2:  # Filtrar matches muy cortos
+                organizaciones.append(org)
+        
+        return organizaciones
+    
+    def extraer_todas_entidades(self, texto):
+        """Extrae todas las entidades del texto"""
+        resultado = {
+            'texto_original': texto.strip(),
+            'entidades_nltk': self.extraer_entidades_nltk(texto),
+            'fechas': self.extraer_fechas(texto),
+            'emails': self.extraer_emails(texto),
+            'organizaciones_mejoradas': self.extraer_organizaciones_mejoradas(texto)
+        }
+        
+        return resultado
+
+# Inicializar extractor
+extractor = ExtractorEntidades()
+
+print("\n🏷️ EXTRACCIÓN DE ENTIDADES:")
+print("="*60)
+
+resultados_completos = []
+
+for i, texto in enumerate(textos_ejemplo, 1):
+    print(f"\n📄 TEXTO {i}:")
+    print(f"   {texto.strip()[:80]}...")
+    
+    resultado = extractor.extraer_todas_entidades(texto)
+    resultados_completos.append(resultado)
+    
+    # Mostrar entidades NLTK
+    print(f"\n🔍 Entidades NLTK:")
+    if resultado['entidades_nltk']:
+        for tipo, entidades in resultado['entidades_nltk'].items():
+            print(f"   {tipo}: {', '.join(entidades)}")
+    else:
+        print("   No se encontraron entidades")
+    
+    # Mostrar fechas
+    if resultado['fechas']:
+        print(f"📅 Fechas encontradas: {', '.join(resultado['fechas'])}")
+    
+    # Mostrar emails
+    if resultado['emails']:
+        print(f"📧 Emails encontrados: {', '.join(resultado['emails'])}")
+    
+    # Mostrar organizaciones mejoradas
+    if resultado['organizaciones_mejoradas']:
+        print(f"🏢 Organizaciones: {', '.join(resultado['organizaciones_mejoradas'])}")
+    
+    print("-" * 50)
+
+# Análisis estadístico de las entidades extraídas
+print("\n📊 ANÁLISIS ESTADÍSTICO:")
+
+# Contar tipos de entidades
+conteo_tipos = defaultdict(int)
+todas_entidades = []
+
+for resultado in resultados_completos:
+    # Contar entidades NLTK
+    for tipo, entidades in resultado['entidades_nltk'].items():
+        conteo_tipos[tipo] += len(entidades)
+        todas_entidades.extend(entidades)
+    
+    # Contar fechas
+    conteo_tipos['FECHAS'] += len(resultado['fechas'])
+    
+    # Contar emails  
+    conteo_tipos['EMAILS'] += len(resultado['emails'])
+    
+    # Contar organizaciones
+    conteo_tipos['ORGANIZACIONES_MEJORADAS'] += len(resultado['organizaciones_mejoradas'])
+
+print("Distribución de tipos de entidades:")
+for tipo, cantidad in sorted(conteo_tipos.items()):
+    print(f"   {tipo}: {cantidad}")
+
+print(f"\nTotal de entidades únicas extraídas: {len(set(todas_entidades))}")
+
+# Función para procesar texto nuevo
+def procesar_texto_nuevo(texto):
+    """Procesa un texto nuevo y extrae todas las entidades"""
+    print(f"\n🆕 PROCESANDO TEXTO NUEVO:")
+    print(f"Texto: {texto}")
+    print("-" * 50)
+    
+    resultado = extractor.extraer_todas_entidades(texto)
+    
+    # Mostrar resultados organizados
+    print("📋 ENTIDADES EXTRAÍDAS:")
+    
+    # Personas
+    if 'PERSON' in resultado['entidades_nltk']:
+        print(f"👤 Personas: {', '.join(resultado['entidades_nltk']['PERSON'])}")
+    
+    # Organizaciones
+    if 'ORGANIZATION' in resultado['entidades_nltk']:
+        print(f"🏢 Organizaciones: {', '.join(resultado['entidades_nltk']['ORGANIZATION'])}")
+    
+    # Lugares
+    if 'GPE' in resultado['entidades_nltk']:  # GPE = Geo-Political Entity
+        print(f"📍 Lugares: {', '.join(resultado['entidades_nltk']['GPE'])}")
+    
+    # Fechas
+    if resultado['fechas']:
+        print(f"📅 Fechas: {', '.join(resultado['fechas'])}")
+    
+    # Organizaciones mejoradas
+    if resultado['organizaciones_mejoradas']:
+        print(f"🏭 Org. detectadas: {', '.join(resultado['organizaciones_mejoradas'])}")
+    
+    return resultado
+
+# Ejemplos de procesamiento
+textos_nuevos = [
+    "Elon Musk anunció que Tesla lanzará un nuevo modelo en enero de 2024 desde su fábrica en Texas.",
+    "La Universidad Complutense de Madrid organizará un simposio del 15 al 17 de marzo con expertos internacionales."
+]
+
+for texto_nuevo in textos_nuevos:
+    procesar_texto_nuevo(texto_nuevo)</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ejemplo 3: Resumen Automático -->
+                    <div class="border-l-4 border-green-500 pl-6">
+                        <h3 class="text-2xl font-semibold mb-4 text-green-600">📰 Ejemplo 3: Resumen Automático de Textos</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-green-50 dark:bg-green-900/30 p-4 rounded-lg">
+                                <h4 class="font-semibold mb-2">🎯 Objetivo</h4>
+                                <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                    Crear un sistema que genere automáticamente resúmenes de textos largos, 
+                                    identificando y extrayendo las oraciones más importantes y representativas del contenido.
+                                </p>
+                            </div>
+
+                            <div class="code-block">
+                                <pre><code class="language-python"># Resumen Automático con NLTK y SciPy
+import nltk
+from nltk.tokenize import sent_tokenize, word_tokenize
+from nltk.corpus import stopwords
+from nltk.stem import PorterStemmer
+from sklearn.feature_extraction.text import TfidfVectorizer
+import numpy as np
+from scipy.spatial.distance import cosine
+import pandas as pd
+from collections import defaultdict
+import re
+
+# Texto de ejemplo: Artículo sobre Inteligencia Artificial
+articulo_ia = """
+La Inteligencia Artificial (IA) ha revolucionado múltiples aspectos de la vida moderna y continúa transformando industrias enteras. 
+Desde sus inicios en la década de 1950, la IA ha evolucionado de simples programas de juegos a sistemas complejos capaces de 
+reconocimiento de patrones, procesamiento de lenguaje natural y toma de decisiones autónomas.
+
+El aprendizaje automático, una rama crucial de la IA, permite a las máquinas aprender y mejorar su rendimiento sin ser programadas 
+explícitamente para cada tarea específica. Los algoritmos de aprendizaje profundo, inspirados en el funcionamiento del cerebro humano, 
+han logrado avances significativos en áreas como el reconocimiento de imágenes, el procesamiento de voz y la conducción autónoma.
+
+En el sector de la salud, la IA está siendo utilizada para diagnosticar enfermedades con mayor precisión que los médicos tradicionales 
+en algunos casos. Los sistemas de IA pueden analizar miles de imágenes médicas en minutos, identificando patrones que podrían pasarse 
+por alto en el diagnóstico manual. Esto ha resultado en detección temprana de cáncer, análisis más precisos de radiografías y 
+desarrollo de tratamientos personalizados.
+
+La industria financiera también ha adoptado la IA para detectar fraudes, evaluar riesgos crediticios y automatizar el trading. 
+Los algoritmos pueden procesar grandes volúmenes de datos de transacciones en tiempo real, identificando patrones sospechosos 
+que indicarían actividad fraudulenta. Además, los chatbots con IA proporcionan atención al cliente las 24 horas del día.
+
+En el transporte, los vehículos autónomos representan una de las aplicaciones más visibles de la IA. Estos sistemas utilizan 
+sensores, cámaras y algoritmos de aprendizaje automático para navegar de forma segura por las carreteras. Empresas como Tesla, 
+Google y Uber han invertido miles de millones en esta tecnología.
+
+Sin embargo, la IA también presenta desafíos significativos. La automatización podría resultar en pérdida de empleos en varios 
+sectores, especialmente aquellos que involucran tareas repetitivas. Existe preocupación sobre la privacidad de los datos, 
+ya que los sistemas de IA requieren grandes cantidades de información personal para funcionar efectivamente.
+
+Los aspectos éticos de la IA son objeto de intenso debate. Los algoritmos pueden perpetuar sesgos existentes si los datos de 
+entrenamiento no son representativos o contienen prejuicios históricos. Es crucial desarrollar marcos regulatorios que aseguren 
+el uso responsable de la IA mientras se fomenta la innovación.
+
+El futuro de la IA promete avances aún más revolucionarios. La inteligencia artificial general (AGI), que podría igualar o superar 
+las capacidades cognitivas humanas en todas las áreas, sigue siendo un objetivo a largo plazo. Los investigadores continúan 
+trabajando en hacer que la IA sea más interpretable, segura y alineada con los valores humanos.
+
+En conclusión, la Inteligencia Artificial está transformando nuestro mundo de maneras profundas y duraderas. Mientras navegamos 
+por esta revolución tecnológica, es esencial equilibrar los beneficios potenciales con los riesgos asociados, asegurando que 
+la IA se desarrolle de manera que beneficie a toda la humanidad.
+"""
+
+print("📰 ARTÍCULO ORIGINAL:")
+print(f"Longitud: {len(articulo_ia)} caracteres")
+print(f"Primeras líneas: {articulo_ia[:200]}...")
+
+class ResumidorAutomatico:
+    def __init__(self, idioma='spanish'):
+        self.idioma = idioma
+        try:
+            self.stop_words = set(stopwords.words('spanish'))
+        except:
+            self.stop_words = set(['el', 'la', 'de', 'que', 'y', 'a', 'en', 'un', 'es', 'se', 'no'])
+        
+        self.stemmer = PorterStemmer()
+    
+    def preprocesar_texto(self, texto):
+        """Limpia y preprocesa el texto"""
+        # Eliminar caracteres especiales y números
+        texto = re.sub(r'[^a-záéíóúñA-ZÁÉÍÓÚÑ\s]', '', texto)
+        # Convertir a minúsculas
+        texto = texto.lower()
+        # Eliminar espacios extra
+        texto = re.sub(r'\s+', ' ', texto).strip()
+        return texto
+    
+    def calcular_frecuencia_palabras(self, oraciones):
+        """Calcula la frecuencia de palabras en el texto"""
+        frecuencia = defaultdict(int)
+        
+        for oracion in oraciones:
+            palabras = word_tokenize(self.preprocesar_texto(oracion), language=self.idioma)
+            for palabra in palabras:
+                if palabra not in self.stop_words and len(palabra) > 2:
+                    frecuencia[palabra] += 1
+        
+        return dict(frecuencia)
+    
+    def puntuar_oraciones_frecuencia(self, oraciones, frecuencia_palabras):
+        """Puntúa oraciones basándose en frecuencia de palabras"""
+        puntuaciones = {}
+        
+        for i, oracion in enumerate(oraciones):
+            palabras = word_tokenize(self.preprocesar_texto(oracion), language=self.idioma)
+            puntuacion = 0
+            
+            for palabra in palabras:
+                if palabra in frecuencia_palabras:
+                    puntuacion += frecuencia_palabras[palabra]
+            
+            # Normalizar por longitud de la oración
+            if len(palabras) > 0:
+                puntuaciones[i] = puntuacion / len(palabras)
+            else:
+                puntuaciones[i] = 0
+        
+        return puntuaciones
+    
+    def puntuar_oraciones_tfidf(self, oraciones):
+        """Puntúa oraciones usando TF-IDF"""
+        # Preprocesar oraciones
+        oraciones_procesadas = [self.preprocesar_texto(oracion) for oracion in oraciones]
+        
+        # Crear vectorizador TF-IDF
+        vectorizador = TfidfVectorizer(
+            stop_words=list(self.stop_words),
+            max_features=100,
+            ngram_range=(1, 2)
+        )
+        
+        try:
+            # Crear matriz TF-IDF
+            matriz_tfidf = vectorizador.fit_transform(oraciones_procesadas)
+            
+            # Calcular puntuación como suma de scores TF-IDF
+            puntuaciones = {}
+            for i in range(len(oraciones)):
+                puntuaciones[i] = np.sum(matriz_tfidf[i].toarray())
+            
+            return puntuaciones
+        except:
+            # Fallback si hay problemas con TF-IDF
+            return {i: 0 for i in range(len(oraciones))}
+    
+    def extraer_oraciones_clave(self, texto, num_oraciones=3, metodo='frecuencia'):
+        """Extrae las oraciones más importantes del texto"""
+        # Tokenizar en oraciones
+        oraciones = sent_tokenize(texto, language=self.idioma)
+        
+        if len(oraciones) <= num_oraciones:
+            return oraciones, list(range(len(oraciones)))
+        
+        # Calcular puntuaciones según el método
+        if metodo == 'frecuencia':
+            frecuencia = self.calcular_frecuencia_palabras(oraciones)
+            puntuaciones = self.puntuar_oraciones_frecuencia(oraciones, frecuencia)
+        elif metodo == 'tfidf':
+            puntuaciones = self.puntuar_oraciones_tfidf(oraciones)
+        else:
+            raise ValueError("Método debe ser 'frecuencia' o 'tfidf'")
+        
+        # Ordenar oraciones por puntuación
+        oraciones_puntuadas = sorted(puntuaciones.items(), key=lambda x: x[1], reverse=True)
+        
+        # Seleccionar las mejores oraciones
+        indices_seleccionados = [idx for idx, _ in oraciones_puntuadas[:num_oraciones]]
+        indices_seleccionados.sort()  # Mantener orden original
+        
+        oraciones_resumen = [oraciones[i] for i in indices_seleccionados]
+        
+        return oraciones_resumen, indices_seleccionados
+    
+    def generar_resumen(self, texto, longitud_objetivo=0.3, metodo='frecuencia'):
+        """Genera un resumen del texto"""
+        oraciones_originales = sent_tokenize(texto, language=self.idioma)
+        num_oraciones = max(1, int(len(oraciones_originales) * longitud_objetivo))
+        
+        oraciones_resumen, indices = self.extraer_oraciones_clave(
+            texto, num_oraciones, metodo
+        )
+        
+        resumen = ' '.join(oraciones_resumen)
+        
+        stats = {
+            'oraciones_originales': len(oraciones_originales),
+            'oraciones_resumen': len(oraciones_resumen),
+            'reduccion_oraciones': f"{(1 - len(oraciones_resumen)/len(oraciones_originales))*100:.1f}%",
+            'caracteres_originales': len(texto),
+            'caracteres_resumen': len(resumen),
+            'reduccion_caracteres': f"{(1 - len(resumen)/len(texto))*100:.1f}%",
+            'indices_seleccionados': indices,
+            'metodo_usado': metodo
+        }
+        
+        return resumen, stats
+
+# Inicializar resumidor
+resumidor = ResumidorAutomatico()
+
+print("\n📄 GENERACIÓN DE RESÚMENES:")
+print("="*60)
+
+# Generar resumen con diferentes métodos y longitudes
+metodos = ['frecuencia', 'tfidf']
+longitudes = [0.2, 0.3, 0.4]  # 20%, 30%, 40% del texto original
+
+for metodo in metodos:
+    print(f"\n🔍 MÉTODO: {metodo.upper()}")
+    print("-" * 40)
+    
+    for longitud in longitudes:
+        resumen, stats = resumidor.generar_resumen(articulo_ia, longitud, metodo)
+        
+        print(f"\n📊 Resumen al {int(longitud*100)}% ({stats['oraciones_resumen']} oraciones):")
+        print(f"Reducción: {stats['reduccion_caracteres']} de caracteres")
+        print("\n📝 Resumen:")
+        print(resumen)
+        print("\n" + "="*50)
+
+# Análisis detallado del mejor resumen
+print("\n🎯 ANÁLISIS DETALLADO DEL RESUMEN ÓPTIMO:")
+resumen_optimo, stats_optimo = resumidor.generar_resumen(articulo_ia, 0.3, 'tfidf')
+
+print(f"Estadísticas:")
+for clave, valor in stats_optimo.items():
+    print(f"  {clave}: {valor}")
+
+print(f"\n📋 Oraciones seleccionadas (posiciones {stats_optimo['indices_seleccionados']}):")
+oraciones_originales = sent_tokenize(articulo_ia, language='spanish')
+for i, idx in enumerate(stats_optimo['indices_seleccionados']):
+    print(f"\n{i+1}. Oración {idx+1}: {oraciones_originales[idx]}")
+
+# Función para resumir textos nuevos
+def resumir_texto_nuevo(texto, longitud=0.3):
+    """Función helper para resumir textos nuevos"""
+    print(f"\n🆕 RESUMIENDO TEXTO NUEVO:")
+    print(f"Longitud objetivo: {int(longitud*100)}%")
+    print("-" * 50)
+    
+    resumen, stats = resumidor.generar_resumen(texto, longitud, 'tfidf')
+    
+    print(f"📊 Estadísticas:")
+    print(f"  Original: {stats['oraciones_originales']} oraciones, {stats['caracteres_originales']} caracteres")
+    print(f"  Resumen: {stats['oraciones_resumen']} oraciones, {stats['caracteres_resumen']} caracteres")
+    print(f"  Reducción: {stats['reduccion_caracteres']}")
+    
+    print(f"\n📝 Resumen:")
+    print(resumen)
+    
+    return resumen
+
+# Ejemplo con texto nuevo
+texto_nuevo = """
+El cambio climático representa uno de los mayores desafíos de nuestro tiempo. Las emisiones de gases de efecto invernadero 
+han aumentado significativamente desde la Revolución Industrial, causando un aumento en la temperatura global promedio. 
+Los científicos han documentado aumentos en el nivel del mar, cambios en los patrones de precipitación y eventos climáticos extremos más frecuentes.
+
+Los efectos del cambio climático se observan en todo el mundo. Los glaciares se están derritiendo a un ritmo acelerado, 
+las especies animales están migrando hacia los polos, y muchas regiones experimentan sequías más prolongadas o inundaciones más severas. 
+La agricultura también se ve afectada, con cambios en las estaciones de crecimiento y la productividad de los cultivos.
+
+Para abordar este problema, los países han adoptado acuerdos internacionales como el Acuerdo de París, que busca limitar 
+el aumento de la temperatura global. Las soluciones incluyen la transición hacia energías renovables, mejoras en la eficiencia energética, 
+y el desarrollo de tecnologías de captura de carbono. La acción individual también es importante, incluyendo cambios en el transporte, 
+el consumo de energía y las decisiones de compra.
+"""
+
+resumir_texto_nuevo(texto_nuevo, 0.4)</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Casos Prácticos para Estudiantes -->
+        <section id="casos" class="section hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
+                <h2 class="text-3xl font-bold mb-6 text-primary">📝 Casos Prácticos para Estudiantes</h2>
+                <p class="text-gray-600 dark:text-gray-400 mb-8">
+                    Resuelve estos casos prácticos para poner en práctica tus conocimientos de NLP con NLTK y SciPy.
+                </p>
+
+                <!-- Caso 1 -->
+                <div class="mb-12 border-l-4 border-blue-500 pl-6">
+                    <h3 class="text-2xl font-semibold mb-4 text-blue-600">🔍 Caso 1: Análisis de Comentarios de Redes Sociales</h3>
+                    
+                    <div class="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg mb-4">
+                        <h4 class="font-semibold mb-2">📋 Descripción del Problema</h4>
+                        <p class="text-sm text-gray-700 dark:text-gray-300">
+                            Una empresa de redes sociales quiere analizar comentarios en publicaciones para identificar contenido tóxico, 
+                            extraer temas principales y medir el sentiment general de la comunidad. Tu tarea es crear un sistema completo 
+                            de análisis de texto que incluya limpieza, tokenización, análisis de sentimientos y extracción de hashtags.
+                        </p>
+                    </div>
+
+                    <div class="bg-yellow-50 dark:bg-yellow-900/30 p-4 rounded-lg mb-4">
+                        <h4 class="font-semibold mb-2">🎯 Tareas Específicas</h4>
+                        <ol class="list-decimal list-inside text-sm space-y-1">
+                            <li>Crear un dataset de comentarios de redes sociales (incluir emojis, hashtags, menciones)</li>
+                            <li>Implementar función de limpieza que preserve elementos importantes (hashtags, emojis)</li>
+                            <li>Analizar sentimientos y clasificar comentarios como positivos/negativos/neutrales</li>
+                            <li>Extraer y contar hashtags más populares</li>
+                            <li>Generar estadísticas y insights sobre el engagement</li>
+                        </ol>
+                    </div>
+
+                    <textarea class="w-full p-4 border rounded-lg dark:bg-gray-600 dark:border-gray-500 text-base mb-4" 
+                             rows="8" placeholder="Escribe tu solución aquí..."></textarea>
+
+                    <details class="mb-6">
+                        <summary class="cursor-pointer text-blue-600 hover:text-blue-700 font-semibold">
+                            👁️ Ver Solución Completa
+                        </summary>
+                        <div class="mt-4 bg-green-50 dark:bg-green-900/30 p-4 rounded-lg border-l-4 border-green-500">
+                            <div class="code-block">
+                                <pre><code class="language-python"># SOLUCIÓN: Análisis de Comentarios de Redes Sociales
+import nltk
+from nltk.sentiment import SentimentIntensityAnalyzer
+from nltk.tokenize import TweetTokenizer
+import pandas as pd
+import numpy as np
+import re
+from collections import Counter, defaultdict
+from scipy import stats
+import matplotlib.pyplot as plt
+
+# Dataset de comentarios de redes sociales
+comentarios_data = {
+    'comentario': [
+        "¡Me encanta esta publicación! 😍✨ #amazing #love",
+        "Odio cuando pasa esto 😤 Es super frustrante #annoyed",
+        "Buen contenido 👍 Gracias por compartir #helpful #education", 
+        "🔥🔥🔥 Increíble trabajo @usuario #fire #talent",
+        "No me gusta para nada... 👎 #disappointed #bad",
+        "JAJAJA 😂😂 esto es demasiado gracioso #funny #lol #comedy",
+        "Horrible servicio al cliente 😡 Nunca más compro aquí #terrible #customerservice",
+        "Wow! Esto cambió mi vida 🤯 Súper recomendado! #lifechanging #amazing",
+        "Meh... está bien supongo 😐 nada especial #okay #average",
+        "BEST POST EVER!!! 🙌💯 #best #perfect #amazing",
+        "Estoy muy triste por esto 😢 #sad #disappointed",
+        "¡Felicidades! 🎉🎊 Te lo mereces todo #congratulations #success",
+        "Que pérdida de tiempo 🙄 #waste #boring",
+        "Perfecto timing para este contenido! 💯 #perfect #timing",
+        "No entiendo el hype 🤷‍♀️ #confused #overrated",
+        "Absolutamente hermoso 🌟💎 #beautiful #stunning",
+        "Muy útil, gracias! 📚💡 #useful #thanks #education",
+        "🤮🤮 Asqueroso #disgusting #gross",
+        "Amo la energía positiva aquí! ✨🌈 #positive #energy #love",
+        "Perdí 5 minutos de mi vida 😴 #boring #waste"
+    ],
+    'usuario': [f'user_{i}' for i in range(1, 21)],
+    'likes': np.random.randint(0, 1000, 20),
+    'fecha': pd.date_range('2024-01-01', periods=20, freq='D')
+}
+
+df_comentarios = pd.DataFrame(comentarios_data)
+
+print("📱 DATASET DE COMENTARIOS DE REDES SOCIALES")
+print(f"Total comentarios: {len(df_comentarios)}")
+print(df_comentarios.head())
+
+class AnalizadorComentarios:
+    def __init__(self):
+        # Inicializar herramientas de NLTK
+        self.analyzer = SentimentIntensityAnalyzer()
+        self.tokenizer = TweetTokenizer(preserve_case=False, reduce_len=True)
+        
+        # Patrones regex para elementos específicos
+        self.patron_hashtags = r'#\w+'
+        self.patron_menciones = r'@\w+'
+        self.patron_emojis = r'[😀-🙏🌀-🗿💀-🛿]'
+        self.patron_urls = r'http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\\(\\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+'
+    
+    def extraer_elementos(self, texto):
+        """Extrae hashtags, menciones y emojis del texto"""
+        hashtags = re.findall(self.patron_hashtags, texto)
+        menciones = re.findall(self.patron_menciones, texto)
+        emojis = re.findall(self.patron_emojis, texto)
+        urls = re.findall(self.patron_urls, texto)
+        
+        return {
+            'hashtags': hashtags,
+            'menciones': menciones, 
+            'emojis': emojis,
+            'urls': urls
+        }
+    
+    def limpiar_para_sentiment(self, texto):
+        """Limpia texto preservando contexto emocional"""
+        # Preservar emojis y eliminar URLs
+        texto_limpio = re.sub(self.patron_urls, '', texto)
+        # Eliminar hashtags y menciones para análisis de sentimiento puro
+        texto_limpio = re.sub(self.patron_hashtags, '', texto_limpio)
+        texto_limpio = re.sub(self.patron_menciones, '', texto_limpio)
+        # Limpiar espacios extra
+        texto_limpio = re.sub(r'\s+', ' ', texto_limpio).strip()
+        
+        return texto_limpio
+    
+    def analizar_sentimiento(self, texto):
+        """Analiza sentimiento usando VADER"""
+        texto_limpio = self.limpiar_para_sentiment(texto)
+        scores = self.analyzer.polarity_scores(texto_limpio)
+        
+        # Clasificar sentimiento
+        compound = scores['compound']
+        if compound >= 0.05:
+            sentimiento = 'Positivo'
+        elif compound <= -0.05:
+            sentimiento = 'Negativo'
+        else:
+            sentimiento = 'Neutral'
+        
+        return {
+            'sentimiento': sentimiento,
+            'compound': compound,
+            'pos': scores['pos'],
+            'neu': scores['neu'],
+            'neg': scores['neg'],
+            'intensidad': abs(compound)
+        }
+    
+    def detectar_contenido_toxico(self, texto):
+        """Detecta posible contenido tóxico (simplificado)"""
+        palabras_toxicas = [
+            'odio', 'horrible', 'asqueroso', 'estúpido', 'idiota', 
+            'basura', 'porquería', 'disgusting', 'hate', 'stupid'
+        ]
+        
+        texto_lower = texto.lower()
+        toxicidad = 0
+        palabras_encontradas = []
+        
+        for palabra in palabras_toxicas:
+            if palabra in texto_lower:
+                toxicidad += 1
+                palabras_encontradas.append(palabra)
+        
+        es_toxico = toxicidad > 0
+        nivel_toxicidad = min(toxicidad / 3, 1.0)  # Normalizar entre 0-1
+        
+        return {
+            'es_toxico': es_toxico,
+            'nivel_toxicidad': nivel_toxicidad,
+            'palabras_toxicas': palabras_encontradas
+        }
+    
+    def analizar_engagement(self, texto, likes):
+        """Analiza métricas de engagement"""
+        elementos = self.extraer_elementos(texto)
+        
+        # Calcular métricas
+        num_hashtags = len(elementos['hashtags'])
+        num_emojis = len(elementos['emojis'])
+        num_menciones = len(elementos['menciones'])
+        longitud = len(texto)
+        
+        # Score de engagement basado en elementos visuales
+        engagement_score = (num_emojis * 0.3 + num_hashtags * 0.2 + 
+                          num_menciones * 0.1 + min(longitud/100, 1) * 0.4)
+        
+        return {
+            'likes': likes,
+            'num_hashtags': num_hashtags,
+            'num_emojis': num_emojis,
+            'num_menciones': num_menciones,
+            'longitud': longitud,
+            'engagement_score': engagement_score
+        }
+    
+    def procesar_comentarios(self, df):
+        """Procesa todos los comentarios del dataset"""
+        resultados = []
+        
+        for idx, row in df.iterrows():
+            comentario = row['comentario']
+            likes = row['likes']
+            
+            # Extraer elementos
+            elementos = self.extraer_elementos(comentario)
+            
+            # Analizar sentimiento
+            sentiment = self.analizar_sentimiento(comentario)
+            
+            # Detectar toxicidad
+            toxicidad = self.detectar_contenido_toxico(comentario)
+            
+            # Analizar engagement
+            engagement = self.analizar_engagement(comentario, likes)
+            
+            resultado = {
+                'comentario_original': comentario,
+                'usuario': row['usuario'],
+                'fecha': row['fecha'],
+                **elementos,
+                **sentiment,
+                **toxicidad,
+                **engagement
+            }
+            
+            resultados.append(resultado)
+        
+        return pd.DataFrame(resultados)
+
+# Procesar comentarios
+analizador = AnalizadorComentarios()
+df_analizado = analizador.procesar_comentarios(df_comentarios)
+
+print("\n📊 ANÁLISIS COMPLETO DE COMENTARIOS:")
+print("="*60)
+
+# Estadísticas de sentimiento
+print("\n😊 DISTRIBUCIÓN DE SENTIMIENTOS:")
+sentiment_dist = df_analizado['sentimiento'].value_counts()
+for sent, count in sentiment_dist.items():
+    porcentaje = (count / len(df_analizado)) * 100
+    print(f"   {sent}: {count} ({porcentaje:.1f}%)")
+
+# Estadísticas de toxicidad
+comentarios_toxicos = df_analizado[df_analizado['es_toxico']]['comentario_original'].tolist()
+print(f"\n⚠️ CONTENIDO TÓXICO DETECTADO:")
+print(f"   Comentarios tóxicos: {len(comentarios_toxicos)} de {len(df_analizado)}")
+if comentarios_toxicos:
+    print("   Ejemplos:")
+    for i, comentario in enumerate(comentarios_toxicos[:3], 1):
+        print(f"   {i}. {comentario}")
+
+# Análisis de hashtags
+todos_hashtags = []
+for hashtags in df_analizado['hashtags']:
+    todos_hashtags.extend(hashtags)
+
+print(f"\n#️⃣ HASHTAGS MÁS POPULARES:")
+hashtag_counter = Counter(todos_hashtags)
+for hashtag, count in hashtag_counter.most_common(10):
+    print(f"   {hashtag}: {count} usos")
+
+# Análisis de emojis
+todos_emojis = []
+for emojis in df_analizado['emojis']:
+    todos_emojis.extend(emojis)
+
+print(f"\n😀 EMOJIS MÁS USADOS:")
+emoji_counter = Counter(todos_emojis)
+for emoji, count in emoji_counter.most_common(10):
+    print(f"   {emoji}: {count} usos")
+
+# Correlación entre sentimiento y engagement
+print(f"\n📈 ANÁLISIS DE ENGAGEMENT:")
+correlacion_sent_likes = stats.pearsonr(df_analizado['compound'], df_analizado['likes'])
+correlacion_emojis_likes = stats.pearsonr(df_analizado['num_emojis'], df_analizado['likes'])
+
+print(f"   Correlación sentimiento-likes: {correlacion_sent_likes[0]:.3f}")
+print(f"   Correlación emojis-likes: {correlacion_emojis_likes[0]:.3f}")
+
+# Top comentarios por engagement
+top_engagement = df_analizado.nlargest(3, 'engagement_score')
+print(f"\n🔥 TOP COMENTARIOS POR ENGAGEMENT:")
+for idx, row in top_engagement.iterrows():
+    print(f"\n   Score: {row['engagement_score']:.2f}")
+    print(f"   Comentario: {row['comentario_original']}")
+    print(f"   Likes: {row['likes']}, Sentimiento: {row['sentimiento']}")
+
+# Función para analizar comentario nuevo
+def analizar_comentario_nuevo(comentario, likes=0):
+    """Analiza un comentario nuevo"""
+    print(f"\n🆕 ANALIZANDO COMENTARIO NUEVO:")
+    print(f"Comentario: {comentario}")
+    print("-" * 50)
+    
+    # Crear DataFrame temporal
+    df_temp = pd.DataFrame({
+        'comentario': [comentario],
+        'usuario': ['nuevo_usuario'],
+        'likes': [likes],
+        'fecha': [pd.Timestamp.now()]
+    })
+    
+    resultado = analizador.procesar_comentarios(df_temp).iloc[0]
+    
+    print(f"😊 Sentimiento: {resultado['sentimiento']} (score: {resultado['compound']:.3f})")
+    print(f"⚠️ Contenido tóxico: {'Sí' if resultado['es_toxico'] else 'No'}")
+    if resultado['es_toxico']:
+        print(f"   Palabras problemáticas: {resultado['palabras_toxicas']}")
+    
+    print(f"#️⃣ Hashtags: {resultado['hashtags']}")
+    print(f"😀 Emojis: {resultado['emojis']}")
+    print(f"📊 Score de engagement: {resultado['engagement_score']:.2f}")
+    
+    return resultado
+
+# Ejemplos de análisis
+ejemplos_nuevos = [
+    "¡Este es el mejor producto que he probado! 🤩✨ #amazing #love #recommended",
+    "Qué basura de servicio 😡 Odio esta empresa #terrible #customerservice #hate",
+    "Está bien, nada especial 😐 #okay #average"
+]
+
+for ejemplo in ejemplos_nuevos:
+    analizar_comentario_nuevo(ejemplo)
+</code></pre>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Caso 2 -->
+                <div class="mb-12 border-l-4 border-green-500 pl-6">
+                    <h3 class="text-2xl font-semibold mb-4 text-green-600">📚 Caso 2: Sistema de Recomendación de Libros por Contenido</h3>
+                    
+                    <div class="bg-green-50 dark:bg-green-900/30 p-4 rounded-lg mb-4">
+                        <h4 class="font-semibold mb-2">📋 Descripción del Problema</h4>
+                        <p class="text-sm text-gray-700 dark:text-gray-300">
+                            Una biblioteca digital quiere crear un sistema que recomiende libros similares basándose en las descripciones 
+                            y resúmenes de los libros. El sistema debe analizar el contenido textual, extraer temas principales, 
+                            y encontrar libros con contenido similar usando técnicas de NLP y similitud semántica.
+                        </p>
+                    </div>
+
+                    <div class="bg-yellow-50 dark:bg-yellow-900/30 p-4 rounded-lg mb-4">
+                        <h4 class="font-semibold mb-2">🎯 Tareas Específicas</h4>
+                        <ol class="list-decimal list-inside text-sm space-y-1">
+                            <li>Crear dataset de libros con títulos, descripciones y géneros</li>
+                            <li>Implementar preprocesamiento avanzado (stemming, lemmatización, stopwords)</li>
+                            <li>Usar TF-IDF para representar el contenido de cada libro</li>
+                            <li>Calcular similitud coseno entre libros usando SciPy</li>
+                            <li>Crear función de recomendación que sugiera libros similares</li>
+                        </ol>
+                    </div>
+
+                    <textarea class="w-full p-4 border rounded-lg dark:bg-gray-600 dark:border-gray-500 text-base mb-4" 
+                             rows="8" placeholder="Escribe tu solución aquí..."></textarea>
+
+                    <details class="mb-6">
+                        <summary class="cursor-pointer text-green-600 hover:text-green-700 font-semibold">
+                            👁️ Ver Solución Completa
+                        </summary>
+                        <div class="mt-4 bg-green-50 dark:bg-green-900/30 p-4 rounded-lg border-l-4 border-green-500">
+                            <div class="code-block">
+                                <pre><code class="language-python"># SOLUCIÓN: Sistema de Recomendación de Libros por Contenido
+import nltk
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+from nltk.stem import PorterStemmer, WordNetLemmatizer
+from sklearn.feature_extraction.text import TfidfVectorizer
+from scipy.spatial.distance import cosine
+import pandas as pd
+import numpy as np
+import re
+from collections import defaultdict
+
+# Dataset de libros
+libros_data = {
+    'titulo': [
+        "El Arte de la Guerra",
+        "Inteligencia Artificial: Una Guía Moderna", 
+        "Cien Años de Soledad",
+        "Aprendizaje Automático con Python",
+        "1984",
+        "El Quijote de la Mancha",
+        "Ciencia de Datos para Principiantes",
+        "Orgullo y Prejuicio",
+        "El Señor de los Anillos",
+        "Programación con Python",
+        "Crónica de una Muerte Anunciada",
+        "Redes Neuronales Profundas",
+        "To Kill a Mockingbird",
+        "El Hobbit",
+        "Estadística Aplicada",
+        "Romeo y Julieta",
+        "El Código Da Vinci",
+        "Análisis de Algoritmos",
+        "Harry Potter y la Piedra Filosofal",
+        "Big Data y Analytics"
+    ],
+    'descripcion': [
+        "Tratado militar clásico sobre estrategia y táctica. Enseña principios fundamentales para el combate y la guerra, aplicables también en negocios y vida diaria.",
+        "Guía completa sobre inteligencia artificial moderna. Cubre algoritmos, machine learning, deep learning y aplicaciones prácticas en la industria tecnológica.",
+        "Obra maestra del realismo mágico. Narra la historia multigeneracional de la familia Buendía en el pueblo ficticio de Macondo en Colombia.",
+        "Manual práctico para aprender machine learning usando Python. Incluye ejemplos de código, algoritmos y proyectos reales con scikit-learn y pandas.",
+        "Novela distópica sobre un futuro totalitario. Describe una sociedad bajo vigilancia constante donde el pensamiento independiente está prohibido.",
+        "Novela clásica española sobre las aventuras de un hidalgo que decide convertirse en caballero andante para revivir la caballería.",
+        "Introducción completa a la ciencia de datos. Abarca estadística, programación, visualización de datos y técnicas de análisis modernas.",
+        "Novela romántica sobre Elizabeth Bennet y Mr. Darcy. Explora temas de amor, clase social y primeras impresiones en la Inglaterra del siglo XIX.",
+        "Épica fantasía sobre la lucha entre el bien y el mal. Sigue la misión de destruir un anillo mágico para salvar la Tierra Media.",
+        "Manual completo de programación en Python. Cubre desde conceptos básicos hasta técnicas avanzadas, con ejemplos prácticos y ejercicios.",
+        "Novela corta sobre un asesinato predicho. Obra del realismo mágico que explora temas de honor, destino y violencia en un pueblo colombiano.",
+        "Texto avanzado sobre deep learning y redes neuronales. Explica arquitecturas modernas, backpropagation y aplicaciones en visión computacional.",
+        "Novela sobre injusticia racial en el sur de Estados Unidos. Narrada desde la perspectiva de una niña que observa los prejuicios de su comunidad.",
+        "Precuela de El Señor de los Anillos. Aventura de Bilbo Baggins que encuentra un anillo mágico y ayuda a unos enanos a recuperar su reino.",
+        "Libro de texto sobre métodos estadísticos aplicados. Cubre diseño experimental, análisis de regresión y pruebas de hipótesis con ejemplos reales.",
+        "Tragedia romántica sobre dos jóvenes amantes. Sus familias enemistadas impiden su amor, llevando a un final trágico en Verona.",
+        "Thriller de misterio sobre secretos religiosos. Un profesor de simbología investiga un asesinato que revela conspiraciones históricas.",
+        "Libro técnico sobre diseño y análisis de algoritmos. Cubre complejidad computacional, estructuras de datos y optimización de rendimiento.",
+        "Primera novela de la serie sobre un joven mago. Harry descubre que es un mago y asiste a Hogwarts, enfrentando peligros y aventuras mágicas.",
+        "Guía profesional sobre big data y análisis avanzado. Explica tecnologías de datos masivos, algoritmos de minería y visualización empresarial."
+    ],
+    'genero': [
+        'Estrategia', 'Tecnología', 'Literatura', 'Tecnología', 'Ficción',
+        'Literatura', 'Tecnología', 'Romance', 'Fantasía', 'Tecnología',
+        'Literatura', 'Tecnología', 'Ficción', 'Fantasía', 'Tecnología',
+        'Literatura', 'Misterio', 'Tecnología', 'Fantasía', 'Tecnología'
+    ],
+    'año': [
+        500, 2020, 1967, 2021, 1949, 1605, 2022, 1813, 1954, 2023,
+        1981, 2021, 1960, 1937, 2020, 1597, 2003, 2019, 1997, 2022
+    ]
+}
+
+df_libros = pd.DataFrame(libros_data)
+
+print("📚 CATÁLOGO DE LIBROS")
+print(f"Total libros: {len(df_libros)}")
+print(df_libros.head(10))
+
+class RecomendadorLibros:
+    def __init__(self):
+        self.stemmer = PorterStemmer()
+        self.lemmatizer = WordNetLemmatizer()
+        try:
+            self.stop_words = set(stopwords.words('spanish') + stopwords.words('english'))
+        except:
+            self.stop_words = {'el', 'la', 'de', 'que', 'y', 'a', 'en', 'un', 'es', 'se', 'no', 'te', 'lo', 
+                             'le', 'da', 'su', 'por', 'son', 'con', 'para', 'al', 'the', 'and', 'or', 'but'}
+        
+        self.vectorizador = None
+        self.matriz_tfidf = None
+        self.df_procesado = None
+    
+    def preprocesar_texto(self, texto):
+        """Preprocesamiento avanzado de texto"""
+        # Convertir a minúsculas
+        texto = texto.lower()
+        
+        # Eliminar caracteres especiales y números
+        texto = re.sub(r'[^a-záéíóúñA-ZÁÉÍÓÚÑ\s]', '', texto)
+        
+        # Tokenizar
+        tokens = word_tokenize(texto)
+        
+        # Filtrar stopwords y tokens muy cortos
+        tokens_filtrados = [
+            token for token in tokens 
+            if token not in self.stop_words and len(token) > 2
+        ]
+        
+        # Aplicar stemming (simplificado para este ejemplo)
+        tokens_procesados = [self.stemmer.stem(token) for token in tokens_filtrados]
+        
+        # Unir tokens procesados
+        texto_procesado = ' '.join(tokens_procesados)
+        
+        return texto_procesado
+    
+    def crear_representacion_tfidf(self, df):
+        """Crea representación TF-IDF de todos los libros"""
+        # Combinar título y descripción para análisis más completo
+        df['contenido_completo'] = df['titulo'] + ' ' + df['descripcion']
+        
+        # Preprocesar todos los textos
+        textos_procesados = [self.preprocesar_texto(contenido) for contenido in df['contenido_completo']]
+        
+        # Crear vectorizador TF-IDF
+        self.vectorizador = TfidfVectorizer(
+            max_features=500,        # Máximo 500 características
+            ngram_range=(1, 2),      # Unigramas y bigramas
+            min_df=1,                # Mínimo 1 documento
+            max_df=0.8,              # Máximo 80% de documentos
+            stop_words=None          # Ya eliminamos stopwords en preprocesamiento
+        )
+        
+        # Crear matriz TF-IDF
+        self.matriz_tfidf = self.vectorizador.fit_transform(textos_procesados)
+        
+        # Guardar DataFrame procesado
+        df_procesado = df.copy()
+        df_procesado['texto_procesado'] = textos_procesados
+        self.df_procesado = df_procesado
+        
+        print(f"✅ Representación TF-IDF creada:")
+        print(f"   Documentos: {self.matriz_tfidf.shape[0]}")
+        print(f"   Características: {self.matriz_tfidf.shape[1]}")
+        
+        return self.matriz_tfidf
+    
+    def calcular_similitud(self, idx1, idx2):
+        """Calcula similitud coseno entre dos libros"""
+        vector1 = self.matriz_tfidf[idx1].toarray().flatten()
+        vector2 = self.matriz_tfidf[idx2].toarray().flatten()
+        
+        # Usar scipy para calcular similitud coseno
+        similitud = 1 - cosine(vector1, vector2)
+        return similitud
+    
+    def obtener_libros_similares(self, titulo_libro, num_recomendaciones=5):
+        """Recomienda libros similares basándose en contenido"""
+        # Encontrar el índice del libro
+        try:
+            idx_libro = self.df_procesado[self.df_procesado['titulo'] == titulo_libro].index[0]
+        except IndexError:
+            print(f"❌ Libro '{titulo_libro}' no encontrado en la base de datos")
+            return None
+        
+        # Calcular similitudes con todos los otros libros
+        similitudes = []
+        for i in range(len(self.df_procesado)):
+            if i != idx_libro:
+                sim = self.calcular_similitud(idx_libro, i)
+                similitudes.append((i, sim))
+        
+        # Ordenar por similitud descendente
+        similitudes.sort(key=lambda x: x[1], reverse=True)
+        
+        # Obtener top recomendaciones
+        top_similares = similitudes[:num_recomendaciones]
+        
+        # Crear DataFrame de resultados
+        recomendaciones = []
+        for idx, similitud in top_similares:
+            libro_similar = self.df_procesado.iloc[idx]
+            recomendaciones.append({
+                'titulo': libro_similar['titulo'],
+                'genero': libro_similar['genero'],
+                'año': libro_similar['año'],
+                'similitud': similitud,
+                'descripcion': libro_similar['descripcion'][:100] + '...'
+            })
+        
+        return pd.DataFrame(recomendaciones)
+    
+    def analizar_caracteristicas_importantes(self, titulo_libro):
+        """Analiza qué características del texto son más importantes"""
+        try:
+            idx_libro = self.df_procesado[self.df_procesado['titulo'] == titulo_libro].index[0]
+        except IndexError:
+            return None
+        
+        # Obtener vector TF-IDF del libro
+        vector_libro = self.matriz_tfidf[idx_libro].toarray().flatten()
+        
+        # Obtener nombres de características
+        nombres_caracteristicas = self.vectorizador.get_feature_names_out()
+        
+        # Crear lista de (característica, peso)
+        caracteristicas_pesos = list(zip(nombres_caracteristicas, vector_libro))
+        
+        # Filtrar y ordenar por peso
+        caracteristicas_importantes = [
+            (nombre, peso) for nombre, peso in caracteristicas_pesos if peso > 0
+        ]
+        caracteristicas_importantes.sort(key=lambda x: x[1], reverse=True)
+        
+        return caracteristicas_importantes[:10]  # Top 10
+    
+    def recomendar_por_genero(self, genero, num_recomendaciones=3):
+        """Recomienda libros del mismo género"""
+        libros_genero = self.df_procesado[self.df_procesado['genero'] == genero]
+        
+        if len(libros_genero) < 2:
+            print(f"❌ No hay suficientes libros del género '{genero}'")
+            return None
+        
+        # Calcular similitudes dentro del género
+        indices_genero = libros_genero.index.tolist()
+        similitudes_genero = []
+        
+        for i in range(len(indices_genero)):
+            for j in range(i+1, len(indices_genero)):
+                idx1, idx2 = indices_genero[i], indices_genero[j]
+                sim = self.calcular_similitud(idx1, idx2)
+                similitudes_genero.append((idx1, idx2, sim))
+        
+        # Ordenar por similitud
+        similitudes_genero.sort(key=lambda x: x[2], reverse=True)
+        
+        # Mostrar pares más similares
+        print(f"📊 Libros más similares en género '{genero}':")
+        for idx1, idx2, sim in similitudes_genero[:num_recomendaciones]:
+            libro1 = self.df_procesado.iloc[idx1]['titulo']
+            libro2 = self.df_procesado.iloc[idx2]['titulo']
+            print(f"   {libro1} ↔ {libro2}: {sim:.3f}")
+
+# Inicializar y entrenar el recomendador
+recomendador = RecomendadorLibros()
+matriz_tfidf = recomendador.crear_representacion_tfidf(df_libros)
+
+print("\n🤖 SISTEMA DE RECOMENDACIÓN ENTRENADO")
+print("="*60)
+
+# Ejemplo 1: Recomendar libros similares
+print(f"\n📖 RECOMENDACIONES PARA 'Inteligencia Artificial: Una Guía Moderna':")
+recomendaciones = recomendador.obtener_libros_similares('Inteligencia Artificial: Una Guía Moderna', 5)
+if recomendaciones is not None:
+    print(recomendaciones[['titulo', 'genero', 'similitud']].to_string(index=False))
+
+# Ejemplo 2: Analizar características importantes
+print(f"\n🔍 CARACTERÍSTICAS IMPORTANTES DEL LIBRO:")
+caracteristicas = recomendador.analizar_caracteristicas_importantes('Inteligencia Artificial: Una Guía Moderna')
+if caracteristicas:
+    print("Top palabras clave:")
+    for palabra, peso in caracteristicas:
+        print(f"   {palabra}: {peso:.3f}")
+
+# Ejemplo 3: Recomendaciones por género
+print(f"\n📚 LIBROS SIMILARES EN GÉNERO 'Tecnología':")
+recomendador.recomendar_por_genero('Tecnología', 5)
+
+print(f"\n🎭 LIBROS SIMILARES EN GÉNERO 'Literatura':")
+recomendador.recomendar_por_genero('Literatura', 3)
+
+# Función para buscar recomendaciones interactiva
+def buscar_recomendaciones(titulo, num_rec=3):
+    """Función helper para buscar recomendaciones"""
+    print(f"\n🔍 BUSCANDO RECOMENDACIONES PARA: '{titulo}'")
+    print("-" * 50)
+    
+    recomendaciones = recomendador.obtener_libros_similares(titulo, num_rec)
+    
+    if recomendaciones is not None:
+        print(f"📋 Top {num_rec} libros similares:")
+        for idx, row in recomendaciones.iterrows():
+            print(f"\n{idx+1}. {row['titulo']} ({row['genero']}, {row['año']})")
+            print(f"   Similitud: {row['similitud']:.3f}")
+            print(f"   Descripción: {row['descripcion']}")
+    
+    return recomendaciones
+
+# Ejemplos adicionales
+ejemplos_busqueda = [
+    "El Señor de los Anillos",
+    "1984", 
+    "Programación con Python"
+]
+
+for ejemplo in ejemplos_busqueda:
+    buscar_recomendaciones(ejemplo, 3)
+
+# Análisis de similitud global
+print(f"\n📊 ANÁLISIS DE SIMILITUD GLOBAL:")
+print("="*50)
+
+# Calcular similitud promedio por género
+generos = df_libros['genero'].unique()
+for genero in generos:
+    libros_genero = df_libros[df_libros['genero'] == genero]
+    if len(libros_genero) > 1:
+        indices = libros_genero.index.tolist()
+        similitudes = []
+        for i in range(len(indices)):
+            for j in range(i+1, len(indices)):
+                sim = recomendador.calcular_similitud(indices[i], indices[j])
+                similitudes.append(sim)
+        
+        if similitudes:
+            sim_promedio = np.mean(similitudes)
+            print(f"   {genero}: similitud promedio = {sim_promedio:.3f}")
+</code></pre>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Caso 3 -->
+                <div class="mb-12 border-l-4 border-purple-500 pl-6">
+                    <h3 class="text-2xl font-semibold mb-4 text-purple-600">🗞️ Caso 3: Clasificador Automático de Noticias</h3>
+                    
+                    <div class="bg-purple-50 dark:bg-purple-900/30 p-4 rounded-lg mb-4">
+                        <h4 class="font-semibold mb-2">📋 Descripción del Problema</h4>
+                        <p class="text-sm text-gray-700 dark:text-gray-300">
+                            Un portal de noticias quiere automatizar la clasificación de artículos en categorías (política, deportes, tecnología, etc.). 
+                            El sistema debe procesar el texto de las noticias, extraer características relevantes, y clasificar automáticamente 
+                            el contenido usando técnicas de NLP y machine learning.
+                        </p>
+                    </div>
+
+                    <div class="bg-yellow-50 dark:bg-yellow-900/30 p-4 rounded-lg mb-4">
+                        <h4 class="font-semibold mb-2">🎯 Tareas Específicas</h4>
+                        <ol class="list-decimal list-inside text-sm space-y-1">
+                            <li>Crear dataset de noticias con títulos, contenido y categorías</li>
+                            <li>Implementar pipeline completo de preprocesamiento de texto</li>
+                            <li>Extraer características usando TF-IDF y análisis de frecuencias</li>
+                            <li>Entrenar clasificador usando Naive Bayes de NLTK</li>
+                            <li>Evaluar modelo y crear función de clasificación para noticias nuevas</li>
+                        </ol>
+                    </div>
+
+                    <textarea class="w-full p-4 border rounded-lg dark:bg-gray-600 dark:border-gray-500 text-base mb-4" 
+                             rows="8" placeholder="Escribe tu solución aquí..."></textarea>
+
+                    <details class="mb-6">
+                        <summary class="cursor-pointer text-purple-600 hover:text-purple-700 font-semibold">
+                            👁️ Ver Solución Completa
+                        </summary>
+                        <div class="mt-4 bg-green-50 dark:bg-green-900/30 p-4 rounded-lg border-l-4 border-green-500">
+                            <div class="code-block">
+                                <pre><code class="language-python"># SOLUCIÓN: Clasificador Automático de Noticias
+import nltk
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+from nltk.stem import PorterStemmer
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+import pandas as pd
+import numpy as np
+import re
+from collections import Counter
+
+# Dataset de noticias con diferentes categorías
+noticias_data = {
+    'titulo': [
+        "Nueva tecnología de inteligencia artificial revoluciona la industria",
+        "El equipo nacional gana el campeonato mundial de fútbol",
+        "Gobierno anuncia nuevas políticas económicas para el próximo año",
+        "Descubren nueva especie marina en las profundidades del océano",
+        "Estreno mundial de la película más esperada del año",
+        "Avances en computación cuántica prometen cambiar la informática",
+        "Liga nacional: resultados de la jornada deportiva del fin de semana",
+        "Elecciones presidenciales: candidatos presentan sus propuestas",
+        "Investigadores desarrollan tratamiento innovador contra el cáncer",
+        "Festival de música reúne a artistas internacionales",
+        "Lanzamiento del nuevo smartphone con tecnología 5G",
+        "Olimpiadas de invierno: resumen de las competencias",
+        "Reforma fiscal genera debate en el congreso nacional",
+        "Telescopio espacial captura imágenes inéditas del universo",
+        "Serie de televisión rompe récords de audiencia mundial",
+        "Inteligencia artificial en medicina: diagnósticos más precisos",
+        "Copa mundial de básquetbol: equipos se preparan para semifinales",
+        "Crisis política: ministros renuncian en masa",
+        "Vacuna experimental muestra resultados prometedores en ensayos",
+        "Concierto benéfico recauda fondos para educación infantil"
+    ],
+    'contenido': [
+        "La implementación de algoritmos de machine learning en procesos industriales está transformando la manufactura. Empresas tecnológicas invierten millones en desarrollo de IA para automatización y optimización.",
+        "La selección nacional de fútbol logró una victoria histórica al ganar el campeonato mundial después de 20 años. Los jugadores celebraron con miles de aficionados en el estadio principal.",
+        "El ministro de economía anunció un paquete de medidas que incluyen reducción de impuestos y estímulos para pequeñas empresas. Las reformas buscan reactivar el crecimiento económico del país.",
+        "Científicos marinos encontraron una nueva especie de pez a 3000 metros de profundidad. El descubrimiento aporta información valiosa sobre la biodiversidad en ecosistemas extremos.",
+        "El estreno de la película más esperada del año atrajo multitudes a los cines. La producción cinematográfica combina efectos especiales avanzados con una narrativa innovadora.",
+        "Investigadores lograron un avance significativo en computación cuántica al desarrollar un procesador que supera las limitaciones actuales. Esta tecnología podría revolucionar la informática.",
+        "Los resultados deportivos del fin de semana incluyeron partidos emocionantes en múltiples categorías. El público disfrutó de competencias de alto nivel en diferentes disciplinas.",
+        "Los candidatos presidenciales presentaron sus planes de gobierno enfocados en educación, salud y desarrollo económico. Los debates televised permitieron conocer sus propuestas detalladas.",
+        "Un equipo médico desarrolló una terapia genética que muestra resultados prometedores en el tratamiento del cáncer. Los ensayos clínicos han demostrado eficacia sin efectos secundarios graves.",
+        "El festival internacional de música reunió artistas de diferentes géneros y países. Las presentaciones incluyeron desde música clásica hasta géneros contemporáneos emergentes.",
+        "La empresa tecnológica presentó su nuevo dispositivo móvil con capacidades 5G mejoradas. El smartphone incluye funciones de fotografía avanzada y batería de larga duración.",
+        "Las competencias olímpicas de invierno continuaron con eventos emocionantes en esquí, patinaje y hockey. Los atletas rompieron varios récords mundiales durante las competencias.",
+        "La propuesta de reforma fiscal divide opiniones entre economistas y políticos. Los cambios propuestos afectarían tanto a individuos como a corporaciones en diferentes sectores.",
+        "El telescopio espacial transmitió imágenes espectaculares de galaxias distantes nunca antes observadas. Los datos recopilados ayudarán a comprender mejor el origen del universo.",
+        "La nueva serie de televisión ha captado la atención global con su trama innovadora y actuaciones destacadas. Las plataformas de streaming reportan números récord de visualizaciones.",
+        "La aplicación de inteligencia artificial en diagnósticos médicos permite detectar enfermedades con mayor precisión. Los algoritmos analizan imágenes médicas y datos clínicos.",
+        "Los equipos de básquetbol se preparan para las semifinales con entrenamientos intensivos. Los fanáticos esperan partidos emocionantes en esta fase crucial del torneo.",
+        "La crisis política se intensifica con la renuncia masiva de funcionarios gubernamentales. La situación genera incertidumbre sobre la estabilidad institucional del país.",
+        "Los ensayos de la vacuna experimental muestran una eficacia del 95% en la prevención de la enfermedad. Los resultados representan un avance significativo en salud pública.",
+        "El evento musical benéfico logró recaudar fondos importantes para programas educativos. Artistas reconocidos donaron sus presentaciones para apoyar la causa social."
+    ],
+    'categoria': [
+        'tecnologia', 'deportes', 'politica', 'ciencia', 'entretenimiento',
+        'tecnologia', 'deportes', 'politica', 'ciencia', 'entretenimiento',
+        'tecnologia', 'deportes', 'politica', 'ciencia', 'entretenimiento',
+        'tecnologia', 'deportes', 'politica', 'ciencia', 'entretenimiento'
+    ]
+}
+
+df_noticias = pd.DataFrame(noticias_data)
+
+print("🗞️ DATASET DE NOTICIAS")
+print(f"Total noticias: {len(df_noticias)}")
+print("\nDistribución por categoría:")
+print(df_noticias['categoria'].value_counts())
+print("\nEjemplos:")
+print(df_noticias.head())
+
+class ClasificadorNoticias:
+    def __init__(self):
+        self.stemmer = PorterStemmer()
+        try:
+            self.stop_words = set(stopwords.words('spanish'))
+        except:
+            self.stop_words = {'el', 'la', 'de', 'que', 'y', 'a', 'en', 'un', 'es', 'se', 'no', 'te', 'lo', 
+                             'le', 'da', 'su', 'por', 'son', 'con', 'para', 'al', 'las', 'del', 'los', 'una'}
+        
+        self.vectorizador = None
+        self.modelo = None
+        self.categorias = None
+        
+        # Palabras clave por categoría para mejorar clasificación
+        self.palabras_clave = {
+            'tecnologia': ['tecnologia', 'artificial', 'inteligencia', 'algoritmo', 'computacion', 'digital', 
+                          'software', 'hardware', 'internet', 'movil', 'aplicacion', 'sistema'],
+            'deportes': ['equipo', 'campeonato', 'jugador', 'partido', 'competencia', 'torneo', 'estadio',
+                        'futbol', 'basquetbol', 'atletico', 'deporte', 'olimpiadas', 'liga'],
+            'politica': ['gobierno', 'ministro', 'elecciones', 'candidato', 'congreso', 'politico', 'reforma',
+                        'presidente', 'politica', 'economia', 'impuesto', 'crisis', 'institucional'],
+            'ciencia': ['investigadores', 'descubren', 'estudio', 'cientifico', 'medicina', 'salud', 'vacuna',
+                       'tratamiento', 'universo', 'especies', 'telescopio', 'medico', 'ensayo'],
+            'entretenimiento': ['pelicula', 'serie', 'television', 'musica', 'festival', 'artista', 'concierto',
+                              'entretenimiento', 'espectaculo', 'cinema', 'show', 'audiencia', 'estreno']
+        }
+    
+    def preprocesar_texto(self, texto):
+        """Preprocesamiento completo del texto"""
+        # Convertir a minúsculas
+        texto = texto.lower()
+        
+        # Eliminar caracteres especiales pero mantener acentos
+        texto = re.sub(r'[^\w\sáéíóúñ]', '', texto)
+        
+        # Tokenizar
+        tokens = word_tokenize(texto)
+        
+        # Filtrar stopwords y tokens cortos
+        tokens_filtrados = [
+            token for token in tokens 
+            if token not in self.stop_words and len(token) > 2
+        ]
+        
+        # Aplicar stemming
+        tokens_stem = [self.stemmer.stem(token) for token in tokens_filtrados]
+        
+        return ' '.join(tokens_stem)
+    
+    def extraer_caracteristicas_especiales(self, texto):
+        """Extrae características específicas del texto"""
+        caracteristicas = {}
+        
+        # Contar palabras clave por categoría
+        texto_lower = texto.lower()
+        for categoria, palabras in self.palabras_clave.items():
+            count = sum(1 for palabra in palabras if palabra in texto_lower)
+            caracteristicas[f'palabras_clave_{categoria}'] = count
+        
+        # Características adicionales
+        caracteristicas['longitud_texto'] = len(texto)
+        caracteristicas['num_palabras'] = len(texto.split())
+        caracteristicas['palabras_mayusculas'] = len([w for w in texto.split() if w.isupper()])
+        
+        return caracteristicas
+    
+    def entrenar_modelo(self, df):
+        """Entrena el modelo clasificador"""
+        print("🤖 ENTRENANDO CLASIFICADOR DE NOTICIAS")
+        print("="*50)
+        
+        # Combinar título y contenido
+        df['texto_completo'] = df['titulo'] + ' ' + df['contenido']
+        
+        # Preprocesar textos
+        textos_procesados = [self.preprocesar_texto(texto) for texto in df['texto_completo']]
+        
+        # Crear características TF-IDF
+        self.vectorizador = TfidfVectorizer(
+            max_features=300,
+            ngram_range=(1, 2),
+            min_df=1,
+            max_df=0.8
+        )
+        
+        X_tfidf = self.vectorizador.fit_transform(textos_procesados)
+        y = df['categoria']
+        
+        # Dividir en entrenamiento y prueba
+        X_train, X_test, y_train, y_test = train_test_split(
+            X_tfidf, y, test_size=0.3, random_state=42, stratify=y
+        )
+        
+        # Entrenar modelo Naive Bayes
+        self.modelo = MultinomialNB(alpha=1.0)
+        self.modelo.fit(X_train, y_train)
+        
+        # Evaluar modelo
+        y_pred = self.modelo.predict(X_test)
+        accuracy = accuracy_score(y_test, y_pred)
+        
+        print(f"✅ Modelo entrenado exitosamente!")
+        print(f"Accuracy: {accuracy:.3f}")
+        
+        # Mostrar reporte detallado
+        print(f"\n📊 REPORTE DE CLASIFICACIÓN:")
+        print(classification_report(y_test, y_pred, zero_division=0))
+        
+        # Matriz de confusión
+        print(f"\n🎯 MATRIZ DE CONFUSIÓN:")
+        categorias_unicas = sorted(df['categoria'].unique())
+        self.categorias = categorias_unicas
+        cm = confusion_matrix(y_test, y_pred, labels=categorias_unicas)
+        
+        print("        Predicción")
+        print("       ", "  ".join([f"{cat:>8}" for cat in categorias_unicas]))
+        for i, cat_real in enumerate(categorias_unicas):
+            fila = "  ".join([f"{cm[i,j]:>8}" for j in range(len(categorias_unicas))])
+            print(f"Real {cat_real:>8}: {fila}")
+        
+        # Análizar características importantes por categoría
+        self.analizar_caracteristicas_importantes()
+        
+        return accuracy
+    
+    def analizar_caracteristicas_importantes(self):
+        """Analiza qué características son más importantes para cada categoría"""
+        print(f"\n🔍 CARACTERÍSTICAS IMPORTANTES POR CATEGORÍA:")
+        
+        feature_names = self.vectorizador.get_feature_names_out()
+        
+        for i, categoria in enumerate(self.categorias):
+            # Obtener probabilidades log de características para esta categoría
+            log_probs = self.modelo.feature_log_prob_[i]
+            
+            # Ordenar características por importancia
+            indices_importantes = log_probs.argsort()[-10:][::-1]
+            
+            print(f"\n📋 {categoria.upper()}:")
+            print("   Palabras más características:")
+            for idx in indices_importantes:
+                palabra = feature_names[idx]
+                prob = log_probs[idx]
+                print(f"     {palabra}: {prob:.3f}")
+    
+    def clasificar_noticia(self, titulo, contenido=""):
+        """Clasifica una noticia nueva"""
+        if self.modelo is None:
+            print("❌ Modelo no entrenado. Ejecute entrenar_modelo() primero.")
+            return None
+        
+        # Combinar título y contenido
+        texto_completo = titulo + ' ' + contenido
+        
+        # Preprocesar
+        texto_procesado = self.preprocesar_texto(texto_completo)
+        
+        # Vectorizar
+        X_nuevo = self.vectorizador.transform([texto_procesado])
+        
+        # Hacer predicción
+        categoria_predicha = self.modelo.predict(X_nuevo)[0]
+        probabilidades = self.modelo.predict_proba(X_nuevo)[0]
+        
+        # Crear resultado detallado
+        resultado = {
+            'categoria_predicha': categoria_predicha,
+            'confianza': max(probabilidades),
+            'probabilidades': dict(zip(self.categorias, probabilidades))
+        }
+        
+        # Mostrar análisis detallado
+        print(f"📰 CLASIFICACIÓN DE NOTICIA")
+        print("="*40)
+        print(f"Título: {titulo}")
+        if contenido:
+            print(f"Contenido: {contenido[:100]}...")
+        
+        print(f"\n🎯 Categoría predicha: {categoria_predicha.upper()}")
+        print(f"🔒 Confianza: {resultado['confianza']:.3f}")
+        
+        print(f"\n📊 Distribución de probabilidades:")
+        for cat, prob in sorted(resultado['probabilidades'].items(), key=lambda x: x[1], reverse=True):
+            print(f"   {cat}: {prob:.3f} ({'█' * int(prob * 20)})")
+        
+        # Análisis de palabras clave encontradas
+        texto_lower = texto_completo.lower()
+        print(f"\n🔍 Palabras clave detectadas:")
+        for categoria, palabras in self.palabras_clave.items():
+            encontradas = [p for p in palabras if p in texto_lower]
+            if encontradas:
+                print(f"   {categoria}: {', '.join(encontradas)}")
+        
+        return resultado
+    
+    def evaluar_predicciones_masivas(self, titulos_nuevos, contenidos_nuevos, categorias_reales=None):
+        """Evalúa múltiples noticias de una vez"""
+        print(f"\n📊 EVALUACIÓN MASIVA DE NOTICIAS")
+        print("="*50)
+        
+        predicciones = []
+        for i, (titulo, contenido) in enumerate(zip(titulos_nuevos, contenidos_nuevos)):
+            resultado = self.clasificar_noticia(titulo, contenido)
+            predicciones.append(resultado['categoria_predicha'])
+            print(f"\n{i+1}. {titulo[:50]}...")
+            print(f"   Predicción: {resultado['categoria_predicha']} (conf: {resultado['confianza']:.3f})")
+        
+        # Si tenemos categorías reales, calcular accuracy
+        if categorias_reales:
+            accuracy = sum(1 for p, r in zip(predicciones, categorias_reales) if p == r) / len(predicciones)
+            print(f"\n📈 Accuracy en datos nuevos: {accuracy:.3f}")
+            
+            # Mostrar errores
+            errores = [(i, p, r) for i, (p, r) in enumerate(zip(predicciones, categorias_reales)) if p != r]
+            if errores:
+                print(f"\n❌ Errores de clasificación:")
+                for i, pred, real in errores:
+                    print(f"   {i+1}. Predicho: {pred}, Real: {real}")
+                    print(f"      '{titulos_nuevos[i][:60]}...'")
+        
+        return predicciones
+
+# Entrenar el clasificador
+clasificador = ClasificadorNoticias()
+accuracy = clasificador.entrenar_modelo(df_noticias)
+
+# Ejemplos de clasificación
+print(f"\n🔮 EJEMPLOS DE CLASIFICACIÓN:")
+print("="*60)
+
+ejemplos_noticias = [
+    ("Nuevo algoritmo de machine learning mejora diagnósticos médicos", 
+     "Investigadores desarrollaron un sistema de IA que puede detectar enfermedades con 98% de precisión"),
+    
+    ("Selección nacional clasifica a la final del campeonato", 
+     "El equipo de fútbol nacional logró una victoria 3-1 en las semifinales y se prepara para la final"),
+    
+    ("Congreso aprueba nueva ley de presupuesto nacional", 
+     "Los diputados votaron a favor de la propuesta presupuestaria con mayoría absoluta"),
+    
+    ("Científicos descubren exoplaneta potencialmente habitable", 
+     "El planeta se encuentra a 100 años luz de distancia y muestra signos de agua líquida"),
+    
+    ("Actor principal gana premio en festival internacional de cine", 
+     "La película independiente recibió múltiples reconocimientos en la ceremonia de premiación")
+]
+
+for titulo, contenido in ejemplos_noticias:
+    clasificador.clasificar_noticia(titulo, contenido)
+    print("-" * 60)
+
+# Evaluación con noticias adicionales
+print(f"\n🧪 EVALUACIÓN CON NOTICIAS ADICIONALES:")
+
+titulos_prueba = [
+    "Startup desarrolla app móvil con inteligencia artificial",
+    "Equipo local gana torneo de básquetbol universitario", 
+    "Presidente anuncia gabinete ministerial renovado",
+    "Vacuna contra virus muestra eficacia en estudios clínicos",
+    "Estrella de pop lanza nuevo álbum musical"
+]
+
+contenidos_prueba = [
+    "La aplicación utiliza algoritmos avanzados para personalizar la experiencia del usuario",
+    "Los jugadores celebraron la victoria después de un partido emocionante",
+    "Los nuevos ministros asumirán sus cargos la próxima semana",
+    "Los ensayos clínicos muestran una eficacia del 90% en la prevención",
+    "El álbum incluye colaboraciones con artistas internacionales reconocidos"
+]
+
+categorias_esperadas = ['tecnologia', 'deportes', 'politica', 'ciencia', 'entretenimiento']
+
+predicciones = clasificador.evaluar_predicciones_masivas(
+    titulos_prueba, contenidos_prueba, categorias_esperadas
+)
+</code></pre>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-center">🎯 Resumen de Casos Prácticos</h3>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl mb-2">🔍</div>
+                            <h4 class="font-semibold mb-2">Análisis de Comentarios</h4>
+                            <p class="text-sm">Sentiment analysis, detección de toxicidad y análisis de engagement en redes sociales</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl mb-2">📚</div>
+                            <h4 class="font-semibold mb-2">Recomendación de Libros</h4>
+                            <p class="text-sm">Similitud semántica y sistemas de recomendación basados en contenido textual</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl mb-2">🗞️</div>
+                            <h4 class="font-semibold mb-2">Clasificación de Noticias</h4>
+                            <p class="text-sm">Clasificación automática de texto usando TF-IDF y Naive Bayes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-lg font-semibold">
+                INSTRUCTOR: GUNAR CASTRO IÑIGO - 2025
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Navigation functionality
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => section.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update navigation buttons
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                btn.classList.remove('bg-primary');
+                btn.classList.add('bg-gray-600');
+            });
+            
+            // Highlight active button
+            event.target.classList.remove('bg-gray-600');
+            event.target.classList.add('bg-primary');
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize syntax highlighting
+        document.addEventListener('DOMContentLoaded', (event) => {
+            hljs.highlightAll();
+        });
+    </script>
+</body>
+</html>
